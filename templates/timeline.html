@@ -1,0 +1,737 @@
+{% extends "base.html" %}
+
+{% block title %}Timeline Tracking - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .timeline-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+    }
+
+    .timeline-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-left: 5px solid #6f42c1;
+    }
+
+    .timeline-header h1 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 2.2em;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .stats-overview {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s ease;
+        border-top: 4px solid #6f42c1;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-value {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: #6f42c1;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9em;
+    }
+
+    .timeline-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .timeline-feed {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .feed-header {
+        background: linear-gradient(135deg, #6f42c1 0%, #563d7c 100%);
+        color: white;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1em;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .feed-content {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .prediction-item {
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.3s ease;
+    }
+
+    .prediction-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .prediction-item:last-child {
+        border-bottom: none;
+    }
+
+    .prediction-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .prediction-id {
+        font-weight: 600;
+        color: #2c3e50;
+        font-family: monospace;
+    }
+
+    .prediction-date {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+
+    .prediction-type {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        background: #e9ecef;
+        color: #495057;
+    }
+
+    .prediction-content {
+        color: #495057;
+        line-height: 1.5;
+        margin-bottom: 15px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #6f42c1;
+    }
+
+    .prediction-metrics {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .metric {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9em;
+    }
+
+    .confidence-badge {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        color: white;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    .accuracy-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+    }
+
+    .accuracy-high { background: #d4edda; color: #155724; }
+    .accuracy-medium { background: #fff3cd; color: #856404; }
+    .accuracy-low { background: #f8d7da; color: #721c24; }
+    .accuracy-pending { background: #e2e3e5; color: #6c757d; }
+
+    .evaluate-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.8em;
+        transition: all 0.3s ease;
+    }
+
+    .evaluate-btn:hover {
+        background: #218838;
+        transform: translateY(-1px);
+    }
+
+    .analytics-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .analytics-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .analytics-header {
+        background: linear-gradient(135deg, #fd7e14 0%, #e55100 100%);
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+    }
+
+    .analytics-content {
+        padding: 20px;
+    }
+
+    .trend-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .trend-item:last-child {
+        border-bottom: none;
+    }
+
+    .trend-type {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .trend-accuracy {
+        color: #fd7e14;
+        font-weight: 600;
+    }
+
+    .chart-placeholder {
+        height: 200px;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+        font-weight: 600;
+        margin: 20px 0;
+    }
+
+    .timeline-tools {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-top: 30px;
+    }
+
+    .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .tool-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .tool-card:hover {
+        border-color: #6f42c1;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    .tool-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+    }
+
+    .tool-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .tool-description {
+        color: #6c757d;
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background: #6f42c1;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-info {
+        background: #17a2b8;
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .empty-state h3 {
+        margin-bottom: 10px;
+    }
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .close {
+        color: #aaa;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .close:hover {
+        color: black;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #495057;
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6f42c1;
+        box-shadow: 0 0 0 3px rgba(111,66,193,0.1);
+    }
+
+    @media (max-width: 1200px) {
+        .timeline-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-overview {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        
+        .tools-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .prediction-metrics {
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="timeline-container">
+    <!-- Header -->
+    <div class="timeline-header">
+        <h1>
+            📈 Academic Timeline Tracking
+        </h1>
+        <p style="color: #6c757d; margin: 0;">Track research predictions and monitor accuracy over time to improve forecasting capabilities</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="stats-overview">
+        <div class="stat-card">
+            <div class="stat-value">{{ timeline_stats.total_predictions }}</div>
+            <div class="stat-label">Total Predictions</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ timeline_stats.evaluated_predictions }}</div>
+            <div class="stat-label">Evaluated</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ timeline_stats.avg_accuracy }}%</div>
+            <div class="stat-label">Average Accuracy</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ timeline_stats.pending_validation }}</div>
+            <div class="stat-label">Pending Validation</div>
+        </div>
+    </div>
+
+    <!-- Main Timeline Grid -->
+    <div class="timeline-grid">
+        <!-- Timeline Feed -->
+        <div class="timeline-feed">
+            <div class="feed-header">
+                🔮 Prediction Timeline
+                <button class="btn btn-primary" onclick="addPrediction()">+ Add Prediction</button>
+            </div>
+            <div class="feed-content">
+                {% if timeline_entries %}
+                    {% for entry in timeline_entries %}
+                    <div class="prediction-item" data-prediction-id="{{ entry.prediction_id }}">
+                        <div class="prediction-header">
+                            <span class="prediction-id">{{ entry.prediction_id }}</span>
+                            <span class="prediction-date">{{ entry.created_at }}</span>
+                        </div>
+                        
+                        <div class="prediction-type">{{ entry.type }}</div>
+                        
+                        <div class="prediction-content">
+                            {{ entry.content if entry.content is string else (entry.content | string)[:200] }}
+                            {% if (entry.content if entry.content is string else (entry.content | string))|length > 200 %}...{% endif %}
+                        </div>
+                        
+                        <div class="prediction-metrics">
+                            <div class="metric">
+                                <span>Confidence:</span>
+                                <span class="confidence-badge">{{ entry.confidence or 'N/A' }}</span>
+                            </div>
+                            
+                            <div class="metric">
+                                <span>Accuracy:</span>
+                                {% if entry.accuracy is not none %}
+                                    {% set accuracy_class = 'accuracy-high' if entry.accuracy >= 8 else ('accuracy-medium' if entry.accuracy >= 5 else 'accuracy-low') %}
+                                    <span class="accuracy-badge {{ accuracy_class }}">{{ entry.accuracy }}/10</span>
+                                {% else %}
+                                    <span class="accuracy-badge accuracy-pending">Pending</span>
+                                {% endif %}
+                            </div>
+                            
+                            {% if entry.accuracy is none %}
+                            <button class="evaluate-btn" onclick="evaluatePrediction('{{ entry.prediction_id }}')">
+                                Evaluate
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No predictions tracked yet</h3>
+                        <p>Start tracking predictions to monitor accuracy over time!</p>
+                        <button class="btn btn-primary" onclick="addPrediction()">Add First Prediction</button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Analytics Sidebar -->
+        <div class="analytics-sidebar">
+            <!-- Accuracy Trends -->
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    📊 Accuracy by Type
+                </div>
+                <div class="analytics-content">
+                    {% if accuracy_trends %}
+                        {% for trend in accuracy_trends %}
+                        <div class="trend-item">
+                            <span class="trend-type">{{ trend.type }}</span>
+                            <span class="trend-accuracy">{{ trend.accuracy }}%</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align: center; color: #6c757d;">
+                            <p>No accuracy data yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Timeline Chart -->
+            <div class="analytics-card">
+                <div class="analytics-header">
+                    📈 Accuracy Trends
+                </div>
+                <div class="analytics-content">
+                    <div class="chart-placeholder" id="accuracyChart">
+                        📊 Chart Coming Soon
+                    </div>
+                    <button class="btn btn-info" onclick="loadAnalytics()">Load Analytics</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Tools -->
+    <div class="timeline-tools">
+        <h3 style="color: #2c3e50; margin: 0 0 20px 0;">🛠️ Timeline Tools</h3>
+        
+        <div class="tools-grid">
+            <div class="tool-card">
+                <div class="tool-icon">🎯</div>
+                <div class="tool-title">Prediction Templates</div>
+                <div class="tool-description">
+                    Use pre-built templates for common prediction types like technology adoption, market trends, and research outcomes.
+                </div>
+                <button class="btn btn-primary" onclick="showTemplates()">Browse Templates</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📊</div>
+                <div class="tool-title">Analytics Dashboard</div>
+                <div class="tool-description">
+                    View comprehensive analytics on prediction accuracy, confidence calibration, and forecasting improvement over time.
+                </div>
+                <button class="btn btn-success" onclick="loadAnalytics()">View Analytics</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📤</div>
+                <div class="tool-title">Export Reports</div>
+                <div class="tool-description">
+                    Export timeline data and accuracy reports for external analysis or presentation to stakeholders.
+                </div>
+                <button class="btn btn-info" onclick="exportTimeline()">Export Data</button>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">⚙️</div>
+                <div class="tool-title">Validation Settings</div>
+                <div class="tool-description">
+                    Configure automated validation methods and accuracy assessment criteria for different prediction types.
+                </div>
+                <button class="btn btn-primary" onclick="configureValidation()">Configure</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Evaluation Modal -->
+<div id="evaluationModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Evaluate Prediction</h3>
+            <span class="close" onclick="closeEvaluationModal()">&times;</span>
+        </div>
+        
+        <form id="evaluationForm">
+            <input type="hidden" id="evaluationPredictionId">
+            
+            <div class="form-group">
+                <label for="accuracyScore">Accuracy Score (0-10)</label>
+                <input type="number" id="accuracyScore" class="form-control" min="0" max="10" step="0.1" required>
+                <small style="color: #6c757d;">0 = Completely wrong, 10 = Perfectly accurate</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="validationNotes">Validation Notes</label>
+                <textarea id="validationNotes" class="form-control" rows="4" 
+                        placeholder="Explain the reasoning behind this accuracy score..."></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="closeEvaluationModal()">Cancel</button>
+                <button type="submit" class="btn btn-success">Submit Evaluation</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Evaluate prediction
+function evaluatePrediction(predictionId) {
+    document.getElementById('evaluationPredictionId').value = predictionId;
+    document.getElementById('evaluationModal').style.display = 'block';
+}
+
+function closeEvaluationModal() {
+    document.getElementById('evaluationModal').style.display = 'none';
+    document.getElementById('evaluationForm').reset();
+}
+
+// Handle evaluation form submission
+document.getElementById('evaluationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const predictionId = document.getElementById('evaluationPredictionId').value;
+    const accuracyScore = parseFloat(document.getElementById('accuracyScore').value);
+    const validationNotes = document.getElementById('validationNotes').value;
+    
+    try {
+        const response = await fetch(`/api/evaluate_prediction/${predictionId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                accuracy_score: accuracyScore,
+                validation_notes: validationNotes
+            })
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            alert('✅ Prediction evaluated successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Error evaluating prediction: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error evaluating prediction:', error);
+        alert('❌ Error evaluating prediction. Please try again.');
+    }
+    
+    closeEvaluationModal();
+});
+
+// Add new prediction
+function addPrediction() {
+    alert('🎯 Prediction tracking interface coming soon! For now, use the prediction tracking API in the Academic Features section.');
+}
+
+// Load analytics data
+async function loadAnalytics() {
+    try {
+        const response = await fetch('/api/timeline/analytics');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            console.log('Analytics data:', data);
+            // Update chart with real data
+            document.getElementById('accuracyChart').innerHTML = '📊 Analytics loaded - Chart integration coming soon!';
+        }
+    } catch (error) {
+        console.error('Error loading analytics:', error);
+        alert('❌ Error loading analytics data.');
+    }
+}
+
+// Placeholder functions for future features
+function showTemplates() {
+    alert('🎯 Prediction templates coming soon! This will provide standardized formats for different types of predictions.');
+}
+
+function exportTimeline() {
+    alert('📤 Export functionality coming soon! This will allow you to export timeline data as CSV, JSON, or PDF reports.');
+}
+
+function configureValidation() {
+    alert('⚙️ Validation configuration coming soon! This will allow you to set up automated accuracy assessment methods.');
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('evaluationModal');
+    if (event.target === modal) {
+        closeEvaluationModal();
+    }
+}
+</script>
+{% endblock %} 

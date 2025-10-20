@@ -1,0 +1,80 @@
+# AI-Horizon Requirements
+# Production-ready dependencies for cybersecurity workforce intelligence system
+
+# Core AI/ML Libraries
+openai>=1.0.0
+anthropic>=0.40.0
+tiktoken>=0.5.0
+
+# Data Collection & Web Processing
+requests==2.31.0
+aiohttp>=3.8.0
+beautifulsoup4==4.12.2
+
+# Web Interface (Flask Server)
+Flask==2.3.3
+Flask-CORS>=4.0.0
+Flask-Login==0.6.3
+Flask-WTF>=1.1.0
+Werkzeug==2.3.7
+bcrypt>=4.0.0
+
+# Document Processing
+PyPDF2>=3.0.0
+pdfplumber>=0.7.0
+python-docx>=0.8.11
+
+# PDF Generation for Export Feature
+reportlab==4.0.4
+weasyprint==60.2
+
+# YouTube Processing
+youtube-transcript-api==0.6.1
+yt-dlp>=2023.7.6
+
+# Database & Data Validation
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+sqlalchemy>=2.0.0
+
+# Configuration & Environment
+python-dotenv==1.0.0
+
+# Data Processing & Analysis
+numpy>=1.26.0
+pandas>=2.1.0
+scikit-learn>=1.4.0
+
+# Excel Processing (for DCWF framework)
+openpyxl>=3.1.0
+xlrd>=2.0.0
+
+# Academic Database Integration
+aiofiles>=24.1.0
+lxml>=5.1.0
+xmltodict>=0.13.0
+
+# CLI & Progress Tracking
+click>=8.1.0
+tqdm>=4.64.0
+
+# Logging & Output
+colorlog>=6.7.0
+loguru>=0.7.0
+
+# Development & Testing (Optional for production)
+# pytest>=7.0.0
+# pytest-asyncio>=0.21.0
+# black>=23.0.0
+# flake8>=6.0.0
+
+# Production Dependencies  
+psycopg2-binary==2.9.9
+feedparser>=6.0.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+wordcloud>=1.9.2
+textstat>=0.7.3
+langdetect>=1.0.9
+Pillow>=10.0.0
+gunicorn==21.2.0 

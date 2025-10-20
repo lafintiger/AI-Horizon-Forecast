@@ -1,0 +1,147 @@
+# AI-Horizon - Comprehensive .gitignore
+# Protects sensitive data, API keys, and local files
+
+# ============================================================
+# CRITICAL: API Keys and Secrets
+# ============================================================
+config.env
+heroku.env
+.env
+env_config.txt
+*.key
+*.pem
+*.p12
+cookies.txt
+
+# User data
+data/users.json
+
+# Documentation with embedded keys (from dev environment)
+docs/JUNE_28_2025_SESSION_SUMMARY.md
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ============================================================
+# Virtual Environments
+# ============================================================
+venv/
+ENV/
+env/
+.venv
+
+# ============================================================
+# IDEs and Editors
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ============================================================
+# Logs
+# ============================================================
+*.log
+logs/*.log
+*.log.*
+
+# ============================================================
+# Database Files (SQLite)
+# ============================================================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Keep database structure scripts but not the actual databases
+!*_schema.sql
+!*_migration.sql
+
+# ============================================================
+# Data and Uploads
+# ============================================================
+data/uploads/*
+data/backups/*
+data/visualizations/*
+data/costs/*
+data/*.json
+!data/dcwf_*.json  # Keep DCWF framework files
+
+# ============================================================
+# Reports and Generated Files
+# ============================================================
+data/reports/*.md
+data/reports/*.json
+data/reports/*.html
+data/reports/*.pdf
+
+# ============================================================
+# Temporary Files
+# ============================================================
+*.tmp
+*.temp
+*.cache
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+
+# ============================================================
+# OS Files
+# ============================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Jupyter Notebooks
+# ============================================================
+.ipynb_checkpoints
+*.ipynb
+
+# ============================================================
+# Local Test Files
+# ============================================================
+test_*.py
+*_test.py
+*_BACKUP.py
+requirements_local.txt
+
+# ============================================================
+# Heroku/Deployment (keep these in git)
+# ============================================================
+# Procfile - KEEP
+# runtime.txt - KEEP
+# Aptfile - KEEP
+
+# ============================================================
+# Documentation (keep in git)
+# ============================================================
+# All .md files are kept for documentation
+

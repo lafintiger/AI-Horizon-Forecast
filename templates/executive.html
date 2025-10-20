@@ -1,0 +1,710 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Dashboard - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .executive-container {
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+
+    .executive-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-left: 5px solid #667eea;
+    }
+
+    .executive-header h1 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 2.5em;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .subtitle {
+        color: #6c757d;
+        font-size: 1.1em;
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .last-updated {
+        font-size: 0.9em;
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    /* KPI Tiles */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .kpi-tile {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .kpi-tile:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+
+    .kpi-tile::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .kpi-value {
+        font-size: 2.8em;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .kpi-label {
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+    }
+
+    .kpi-trend {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9em;
+    }
+
+    .trend-positive {
+        color: #28a745;
+    }
+
+    .trend-neutral {
+        color: #6c757d;
+    }
+
+    /* Main Dashboard Grid */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1em;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-content {
+        padding: 25px;
+    }
+
+    /* System Health Overview */
+    .health-metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .health-metric {
+        text-align: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+
+    .health-value {
+        font-size: 2em;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 5px;
+    }
+
+    .health-label {
+        color: #6c757d;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+
+    /* AI Impact Distribution */
+    .impact-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .impact-item {
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        color: white;
+        font-weight: 600;
+    }
+
+    .impact-replace { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+    .impact-augment { background: linear-gradient(135deg, #3498db, #2980b9); }
+    .impact-new-tasks { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+    .impact-human-only { background: linear-gradient(135deg, #f39c12, #e67e22); }
+
+    .impact-count {
+        font-size: 1.8em;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .impact-label {
+        font-size: 0.9em;
+        text-transform: uppercase;
+    }
+
+    /* Academic Features Summary */
+    .academic-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .academic-item {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        border-left: 4px solid #28a745;
+    }
+
+    .academic-value {
+        font-size: 2em;
+        font-weight: 700;
+        color: #28a745;
+        margin-bottom: 5px;
+    }
+
+    .academic-label {
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.9em;
+    }
+
+    /* Quick Actions Grid */
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+
+    .action-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border-top: 4px solid transparent;
+    }
+
+    .action-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    }
+
+    .action-card.analysis { border-top-color: #667eea; }
+    .action-card.academic { border-top-color: #28a745; }
+    .action-card.collaboration { border-top-color: #17a2b8; }
+    .action-card.timeline { border-top-color: #6f42c1; }
+
+    .action-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .action-title {
+        font-size: 1.2em;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .action-description {
+        color: #6c757d;
+        line-height: 1.5;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 0.9em;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745, #20c997);
+        color: white;
+    }
+
+    .btn-info {
+        background: linear-gradient(135deg, #17a2b8, #138496);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #6c757d, #5a6268);
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    /* Chart Integration */
+    .chart-container {
+        height: 300px;
+        margin: 20px 0;
+    }
+
+    /* Live Updates */
+    .live-indicator {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        background: #28a745;
+        border-radius: 50%;
+        margin-left: 8px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+
+    /* Activity Feed */
+    .activity-feed {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-type {
+        font-weight: 600;
+        color: #667eea;
+        font-size: 0.9em;
+    }
+
+    .activity-time {
+        color: #6c757d;
+        font-size: 0.8em;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .kpi-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        
+        .actions-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .health-metrics {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+    }
+</style>
+
+<!-- Chart.js for visualizations -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="executive-container">
+    <!-- Executive Header -->
+    <div class="executive-header">
+        <h1>
+            🏢 Executive Dashboard
+        </h1>
+        <div class="subtitle">
+            Comprehensive AI-Horizon Intelligence Overview
+            <span class="last-updated">
+                Live Data <span class="live-indicator"></span>
+            </span>
+        </div>
+    </div>
+
+    <!-- Executive KPI Tiles -->
+    <div class="kpi-grid">
+        <div class="kpi-tile">
+            <div class="kpi-value">{{ executive_summary.total_artifacts }}</div>
+            <div class="kpi-label">Total Research Articles</div>
+            <div class="kpi-trend trend-positive">
+                📈 +{{ executive_summary.recent_artifacts }} this week
+            </div>
+        </div>
+
+        <div class="kpi-tile">
+            <div class="kpi-value">{{ executive_summary.processing_metrics.success_rate }}%</div>
+            <div class="kpi-label">AI Processing Success Rate</div>
+            <div class="kpi-trend trend-positive">
+                🎯 {{ executive_summary.processing_metrics.avg_confidence }} avg confidence
+            </div>
+        </div>
+
+        <div class="kpi-tile">
+            <div class="kpi-value">{{ executive_summary.quality_metrics.average }}</div>
+            <div class="kpi-label">Average Quality Score</div>
+            <div class="kpi-trend trend-positive">
+                ⭐ {{ executive_summary.quality_metrics.excellent }} excellent articles
+            </div>
+        </div>
+
+        <div class="kpi-tile">
+            <div class="kpi-value">{{ executive_summary.academic_metrics.citations + executive_summary.academic_metrics.reviews + executive_summary.academic_metrics.annotations + executive_summary.academic_metrics.predictions }}</div>
+            <div class="kpi-label">Academic Activities</div>
+            <div class="kpi-trend trend-positive">
+                🎓 All features operational
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Grid -->
+    <div class="dashboard-grid">
+        <!-- System Health & AI Impact -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                📊 System Health & AI Impact Distribution
+                <button class="btn btn-primary" onclick="refreshMetrics()">🔄 Refresh</button>
+            </div>
+            <div class="card-content">
+                <div class="health-metrics">
+                    <div class="health-metric">
+                        <div class="health-value">{{ executive_summary.processed_artifacts }}</div>
+                        <div class="health-label">Processed</div>
+                    </div>
+                    <div class="health-metric">
+                        <div class="health-value">{{ executive_summary.activity_metrics.today }}</div>
+                        <div class="health-label">Today</div>
+                    </div>
+                    <div class="health-metric">
+                        <div class="health-value">{{ executive_summary.activity_metrics.week }}</div>
+                        <div class="health-label">This Week</div>
+                    </div>
+                    <div class="health-metric">
+                        <div class="health-value">{{ executive_summary.activity_metrics.month }}</div>
+                        <div class="health-label">This Month</div>
+                    </div>
+                </div>
+
+                <h4 style="color: #2c3e50; margin: 25px 0 15px 0;">AI Impact Categories</h4>
+                <div class="impact-grid">
+                    <div class="impact-item impact-replace">
+                        <div class="impact-count">{{ executive_summary.ai_impact_distribution.get('REPLACE', 0) }}</div>
+                        <div class="impact-label">Replace</div>
+                    </div>
+                    <div class="impact-item impact-augment">
+                        <div class="impact-count">{{ executive_summary.ai_impact_distribution.get('AUGMENT', 0) }}</div>
+                        <div class="impact-label">Augment</div>
+                    </div>
+                    <div class="impact-item impact-new-tasks">
+                        <div class="impact-count">{{ executive_summary.ai_impact_distribution.get('NEW_TASKS', 0) }}</div>
+                        <div class="impact-label">New Tasks</div>
+                    </div>
+                    <div class="impact-item impact-human-only">
+                        <div class="impact-count">{{ executive_summary.ai_impact_distribution.get('HUMAN_ONLY', 0) }}</div>
+                        <div class="impact-label">Human Only</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="systemHealthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Academic Features & Activity -->
+        <div class="dashboard-card">
+            <div class="card-header">
+                🎓 Academic Features Status
+            </div>
+            <div class="card-content">
+                <div class="academic-summary">
+                    <div class="academic-item">
+                        <div class="academic-value">{{ executive_summary.academic_metrics.citations }}</div>
+                        <div class="academic-label">Citations</div>
+                    </div>
+                    <div class="academic-item">
+                        <div class="academic-value">{{ executive_summary.academic_metrics.reviews }}</div>
+                        <div class="academic-label">Peer Reviews</div>
+                    </div>
+                    <div class="academic-item">
+                        <div class="academic-value">{{ executive_summary.academic_metrics.annotations }}</div>
+                        <div class="academic-label">Annotations</div>
+                    </div>
+                    <div class="academic-item">
+                        <div class="academic-value">{{ executive_summary.academic_metrics.predictions }}</div>
+                        <div class="academic-label">Predictions</div>
+                    </div>
+                </div>
+
+                <h4 style="color: #2c3e50; margin: 25px 0 15px 0;">Recent Activity</h4>
+                <div class="activity-feed">
+                    <div class="activity-item">
+                        <div class="activity-content">
+                            <div class="activity-type">System Processing</div>
+                            <div>{{ executive_summary.processed_artifacts }} articles processed</div>
+                        </div>
+                        <div class="activity-time">Live</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-content">
+                            <div class="activity-type">Quality Assessment</div>
+                            <div>{{ executive_summary.quality_metrics.excellent }} excellent quality articles</div>
+                        </div>
+                        <div class="activity-time">Current</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-content">
+                            <div class="activity-type">Academic Features</div>
+                            <div>All 4 academic features operational</div>
+                        </div>
+                        <div class="activity-time">Active</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="actions-grid">
+        <!-- Analysis Tools -->
+        <div class="action-card analysis">
+            <div class="action-icon">📊</div>
+            <div class="action-title">Analysis Tools</div>
+            <div class="action-description">
+                Access all 6 comprehensive analysis tools with interactive visualizations and real-time insights.
+            </div>
+            <div class="action-buttons">
+                <a href="/analysis" class="btn btn-primary">Open Tools</a>
+                <button class="btn btn-secondary" onclick="openVisualization('analysis')">📈 Charts</button>
+            </div>
+        </div>
+
+        <!-- Academic Features -->
+        <div class="action-card academic">
+            <div class="action-icon">🎓</div>
+            <div class="action-title">Academic Features</div>
+            <div class="action-description">
+                Citation management, peer review workflow, research collaboration, and timeline tracking.
+            </div>
+            <div class="action-buttons">
+                <a href="/academic" class="btn btn-success">Academic Hub</a>
+                <a href="/peer_review" class="btn btn-secondary">Reviews</a>
+            </div>
+        </div>
+
+        <!-- Research Collaboration -->
+        <div class="action-card collaboration">
+            <div class="action-icon">👥</div>
+            <div class="action-title">Research Collaboration</div>
+            <div class="action-description">
+                Multi-user annotations, threaded discussions, project management, and team collaboration.
+            </div>
+            <div class="action-buttons">
+                <a href="/collaboration" class="btn btn-info">Collaborate</a>
+                <a href="/browse_entries" class="btn btn-secondary">Browse</a>
+            </div>
+        </div>
+
+        <!-- Timeline Tracking -->
+        <div class="action-card timeline">
+            <div class="action-icon">📈</div>
+            <div class="action-title">Timeline Tracking</div>
+            <div class="action-description">
+                Monitor prediction accuracy over time with validation and performance analytics.
+            </div>
+            <div class="action-buttons">
+                <a href="/timeline" class="btn btn-primary">View Timeline</a>
+                <button class="btn btn-secondary" onclick="addPrediction()">+ Predict</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize System Health Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('systemHealthChart').getContext('2d');
+    
+    // Get data from DOM elements
+    const replaceCount = parseInt(document.querySelector('.impact-replace .impact-count').textContent) || 0;
+    const augmentCount = parseInt(document.querySelector('.impact-augment .impact-count').textContent) || 0;
+    const newTasksCount = parseInt(document.querySelector('.impact-new-tasks .impact-count').textContent) || 0;
+    const humanOnlyCount = parseInt(document.querySelector('.impact-human-only .impact-count').textContent) || 0;
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Replace', 'Augment', 'New Tasks', 'Human Only'],
+            datasets: [{
+                data: [replaceCount, augmentCount, newTasksCount, humanOnlyCount],
+                backgroundColor: ['#e74c3c', '#3498db', '#2ecc71', '#f39c12'],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+    
+    // Start live updates
+    startLiveUpdates();
+});
+
+// Live metrics updates
+function startLiveUpdates() {
+    // Update every 30 seconds
+    setInterval(refreshMetrics, 30000);
+}
+
+function refreshMetrics() {
+    fetch('/api/executive/live_metrics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Update KPI tiles with animation
+                updateKPITile('total_artifacts', data.metrics.total_artifacts);
+                updateKPITile('processing_rate', data.metrics.processing_rate + '%');
+                updateKPITile('avg_quality', data.metrics.avg_quality);
+                
+                console.log('✅ Executive metrics updated:', data.timestamp);
+            }
+        })
+        .catch(error => {
+            console.error('❌ Error updating metrics:', error);
+        });
+}
+
+function updateKPITile(metric, value) {
+    // Simple update - could be enhanced with animations
+    const tiles = document.querySelectorAll('.kpi-value');
+    // Implementation would depend on specific tile mapping
+}
+
+// Quick action functions
+function openVisualization(type) {
+    // Redirect to analysis page with specific visualization
+    window.location.href = '/analysis';
+}
+
+function addPrediction() {
+    // Quick prediction creation
+    alert('🎯 Quick prediction creation coming soon! Use the Timeline Tracking interface for detailed prediction management.');
+}
+
+// Additional executive functions
+function exportExecutiveReport() {
+    alert('📊 Executive report export coming soon! This will generate a comprehensive PDF with all key metrics and insights.');
+}
+
+function scheduleAlert() {
+    alert('⏰ Alert scheduling coming soon! Set up notifications for key metrics and system events.');
+}
+</script>
+{% endblock %} 

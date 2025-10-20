@@ -1,0 +1,40 @@
+{
+  "timestamp": "2025-07-17T00:00:13.256684",
+  "status": "UNHEALTHY",
+  "checks_passed": 19,
+  "checks_total": 6,
+  "issues": [
+    {
+      "category": "API_KEYS",
+      "message": "Required API keys missing: ANTHROPIC_API_KEY, OPENAI_API_KEY",
+      "severity": "ERROR",
+      "timestamp": "2025-07-17T00:00:12.536178"
+    },
+    {
+      "category": "API_KEYS",
+      "message": "API key configuration - Check returned False",
+      "severity": "ERROR",
+      "timestamp": "2025-07-17T00:00:12.536192"
+    },
+    {
+      "category": "DATABASE",
+      "message": "Database connection failed: No module named 'aih'",
+      "severity": "ERROR",
+      "timestamp": "2025-07-17T00:00:12.536294"
+    },
+    {
+      "category": "DATABASE",
+      "message": "Database connection - Check returned False",
+      "severity": "ERROR",
+      "timestamp": "2025-07-17T00:00:12.536301"
+    }
+  ],
+  "warnings": [
+    {
+      "category": "API_KEYS",
+      "message": "Optional API keys missing: PERPLEXITY_API_KEY",
+      "severity": "WARNING",
+      "timestamp": "2025-07-17T00:00:12.536188"
+    }
+  ]
+}

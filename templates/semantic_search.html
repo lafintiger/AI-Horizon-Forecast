@@ -1,0 +1,934 @@
+{% extends "base.html" %}
+
+{% block title %}Semantic Search - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .semantic-search-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+
+    .search-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-left: 5px solid #5a67d8;
+    }
+
+    .search-header h1 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 2.5em;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .subtitle {
+        color: #6c757d;
+        font-size: 1.1em;
+        margin: 0;
+    }
+
+    /* Advanced Search Interface */
+    .search-interface {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .search-box-container {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 15px 50px 15px 20px;
+        font-size: 1.1em;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #5a67d8;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+    }
+
+    .search-button {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: linear-gradient(135deg, #5a67d8, #667eea);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .search-button:hover {
+        transform: translateY(-50%) scale(1.05);
+        box-shadow: 0 4px 15px rgba(90, 103, 216, 0.3);
+    }
+
+    /* Autocomplete */
+    .autocomplete-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border: 1px solid #e9ecef;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .autocomplete-item {
+        padding: 12px 20px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f3f4;
+        transition: background-color 0.2s ease;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item.highlighted {
+        background-color: #f8f9fa;
+    }
+
+    .autocomplete-item:last-child {
+        border-bottom: none;
+    }
+
+    /* Search Mode Toggle */
+    .search-mode-toggle {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+
+    .mode-button {
+        padding: 10px 20px;
+        border: 2px solid #e9ecef;
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+    }
+
+    .mode-button.active {
+        background: linear-gradient(135deg, #5a67d8, #667eea);
+        color: white;
+        border-color: #5a67d8;
+    }
+
+    .mode-button:hover {
+        border-color: #5a67d8;
+        background: #f8f9fa;
+    }
+
+    .mode-button.active:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+
+    /* Advanced Filters */
+    .filters-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9em;
+    }
+
+    .filter-select {
+        padding: 8px 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: white;
+        font-size: 0.9em;
+    }
+
+    /* Search Results */
+    .results-container {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .results-header {
+        background: linear-gradient(135deg, #5a67d8 0%, #667eea 100%);
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .results-content {
+        padding: 0;
+    }
+
+    .result-item {
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.3s ease;
+    }
+
+    .result-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .result-item:last-child {
+        border-bottom: none;
+    }
+
+    .result-title {
+        font-size: 1.2em;
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .result-title a {
+        color: #5a67d8;
+        text-decoration: none;
+    }
+
+    .result-title a:hover {
+        text-decoration: underline;
+    }
+
+    .result-meta {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 10px;
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+
+    .result-snippet {
+        color: #495057;
+        line-height: 1.6;
+        margin-bottom: 10px;
+    }
+
+    .result-scores {
+        display: flex;
+        gap: 15px;
+        font-size: 0.85em;
+    }
+
+    .score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    .semantic-score { background: #e3f2fd; color: #1976d2; }
+    .quality-score { background: #e8f5e8; color: #2e7d32; }
+    .relevance-score { background: #fff3e0; color: #f57c00; }
+
+    /* Search Insights */
+    .search-insights {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .insight-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #5a67d8;
+    }
+
+    .insight-title {
+        font-weight: 700;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .insight-content {
+        color: #6c757d;
+        line-height: 1.5;
+    }
+
+    /* Search Suggestions */
+    .suggestions-section {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .suggestions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .suggestion-item {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid #e9ecef;
+    }
+
+    .suggestion-item:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .suggestion-text {
+        font-weight: 600;
+        color: #5a67d8;
+        margin-bottom: 5px;
+    }
+
+    .suggestion-description {
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+
+    /* Loading States */
+    .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #5a67d8;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 15px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Empty States */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state h3 {
+        color: #495057;
+        margin-bottom: 15px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .search-mode-toggle {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .filters-section {
+            grid-template-columns: 1fr;
+        }
+        
+        .result-meta {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .result-scores {
+            flex-wrap: wrap;
+        }
+    }
+
+    /* Quality indicators */
+    .quality-excellent { border-left-color: #28a745; }
+    .quality-good { border-left-color: #ffc107; }
+    .quality-fair { border-left-color: #fd7e14; }
+    .quality-poor { border-left-color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="semantic-search-container">
+    <!-- Header -->
+    <div class="search-header">
+        <h1>
+            🔍 Semantic Search
+        </h1>
+        <div class="subtitle">
+            AI-Powered Search with Context Understanding & Intelligent Ranking
+        </div>
+    </div>
+
+    <!-- Search Interface -->
+    <div class="search-interface">
+        <!-- Search Mode Toggle -->
+        <div class="search-mode-toggle">
+            <button class="mode-button active" data-mode="semantic" onclick="setSearchMode('semantic')">
+                🧠 Semantic Search
+            </button>
+            <button class="mode-button" data-mode="keyword" onclick="setSearchMode('keyword')">
+                🔤 Keyword Search
+            </button>
+            <button class="mode-button" data-mode="advanced" onclick="setSearchMode('advanced')">
+                ⚙️ Advanced Search
+            </button>
+        </div>
+
+        <!-- Main Search Box -->
+        <div class="search-box-container">
+            <input type="text" 
+                   id="searchInput" 
+                   class="search-input" 
+                   placeholder="Enter your search query... (e.g., 'AI automation in cybersecurity')"
+                   autocomplete="off">
+            <button class="search-button" onclick="performSearch()">
+                🔍 Search
+            </button>
+            <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
+        </div>
+
+        <!-- Advanced Filters -->
+        <div class="filters-section" id="filtersSection">
+            <div class="filter-group">
+                <label class="filter-label">Content Type</label>
+                <select id="typeFilter" class="filter-select">
+                    <option value="">All Types</option>
+                    <option value="url">URLs</option>
+                    <option value="file">Files</option>
+                    <option value="video">Videos</option>
+                    <option value="perplexity">Perplexity</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Quality Level</label>
+                <select id="qualityFilter" class="filter-select">
+                    <option value="">All Qualities</option>
+                    <option value="excellent">Excellent (0.8+)</option>
+                    <option value="good">Good (0.6-0.8)</option>
+                    <option value="fair">Fair (0.4-0.6)</option>
+                    <option value="poor">Poor (<0.4)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">AI Impact Category</label>
+                <select id="categoryFilter" class="filter-select">
+                    <option value="">All Categories</option>
+                    <option value="REPLACE">Replace</option>
+                    <option value="AUGMENT">Augment</option>
+                    <option value="NEW_TASKS">New Tasks</option>
+                    <option value="HUMAN_ONLY">Human Only</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Results Limit</label>
+                <select id="limitFilter" class="filter-select">
+                    <option value="25">25 Results</option>
+                    <option value="50" selected>50 Results</option>
+                    <option value="100">100 Results</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Insights -->
+    <div class="search-insights" id="searchInsights" style="display: none;">
+        <div class="insights-grid" id="insightsGrid">
+            <!-- Insights will be populated dynamically -->
+        </div>
+    </div>
+
+    <!-- Search Suggestions -->
+    <div class="suggestions-section" id="suggestionsSection">
+        <h3 style="color: #2c3e50; margin: 0 0 20px 0;">💡 Search Suggestions</h3>
+        <div class="suggestions-grid" id="suggestionsGrid">
+            {% if search_analytics.suggested_searches %}
+                {% for suggestion in search_analytics.suggested_searches %}
+                <div class="suggestion-item" onclick="searchSuggestion('{{ suggestion }}')">
+                    <div class="suggestion-text">{{ suggestion }}</div>
+                    <div class="suggestion-description">Explore this topic with semantic understanding</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="suggestion-item" onclick="searchSuggestion('AI automation cybersecurity')">
+                    <div class="suggestion-text">AI automation cybersecurity</div>
+                    <div class="suggestion-description">Explore AI's role in cybersecurity automation</div>
+                </div>
+                <div class="suggestion-item" onclick="searchSuggestion('machine learning threat detection')">
+                    <div class="suggestion-text">machine learning threat detection</div>
+                    <div class="suggestion-description">Discover ML applications in threat detection</div>
+                </div>
+                <div class="suggestion-item" onclick="searchSuggestion('human skills cyber defense')">
+                    <div class="suggestion-text">human skills cyber defense</div>
+                    <div class="suggestion-description">Find articles about human skills in cybersecurity</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="results-container" id="resultsContainer" style="display: none;">
+        <div class="results-header">
+            <h3 id="resultsTitle">Search Results</h3>
+            <span id="resultsStats"></span>
+        </div>
+        <div class="results-content" id="resultsContent">
+            <!-- Results will be populated dynamically -->
+        </div>
+    </div>
+</div>
+
+<script>
+// Global variables
+let currentSearchMode = 'semantic';
+let searchTimeout = null;
+let autocompleteIndex = -1;
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    setupEventListeners();
+    loadSearchAnalytics();
+});
+
+// Event listeners
+function setupEventListeners() {
+    const searchInput = document.getElementById('searchInput');
+    
+    // Search input events
+    searchInput.addEventListener('input', handleSearchInput);
+    searchInput.addEventListener('keydown', handleKeyDown);
+    searchInput.addEventListener('blur', hideAutocomplete);
+    
+    // Enter key to search
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            performSearch();
+        }
+    });
+}
+
+// Search input handler with autocomplete
+function handleSearchInput(e) {
+    const query = e.target.value.trim();
+    
+    // Clear previous timeout
+    if (searchTimeout) {
+        clearTimeout(searchTimeout);
+    }
+    
+    // Set new timeout for autocomplete
+    if (query.length >= 2) {
+        searchTimeout = setTimeout(() => {
+            getAutocomplete(query);
+        }, 300);
+    } else {
+        hideAutocomplete();
+    }
+}
+
+// Keyboard navigation for autocomplete
+function handleKeyDown(e) {
+    const dropdown = document.getElementById('autocompleteDropdown');
+    const items = dropdown.querySelectorAll('.autocomplete-item');
+    
+    if (items.length === 0) return;
+    
+    switch(e.key) {
+        case 'ArrowDown':
+            e.preventDefault();
+            autocompleteIndex = Math.min(autocompleteIndex + 1, items.length - 1);
+            updateAutocompleteHighlight(items);
+            break;
+        case 'ArrowUp':
+            e.preventDefault();
+            autocompleteIndex = Math.max(autocompleteIndex - 1, -1);
+            updateAutocompleteHighlight(items);
+            break;
+        case 'Enter':
+            e.preventDefault();
+            if (autocompleteIndex >= 0) {
+                selectAutocompleteItem(items[autocompleteIndex].textContent);
+            } else {
+                performSearch();
+            }
+            break;
+        case 'Escape':
+            hideAutocomplete();
+            break;
+    }
+}
+
+// Update autocomplete highlighting
+function updateAutocompleteHighlight(items) {
+    items.forEach((item, index) => {
+        item.classList.toggle('highlighted', index === autocompleteIndex);
+    });
+}
+
+// Get autocomplete suggestions
+async function getAutocomplete(query) {
+    try {
+        const response = await fetch(`/api/search/autocomplete?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        if (data.status === 'success' && data.suggestions.length > 0) {
+            showAutocomplete(data.suggestions);
+        } else {
+            hideAutocomplete();
+        }
+    } catch (error) {
+        console.error('Autocomplete error:', error);
+        hideAutocomplete();
+    }
+}
+
+// Show autocomplete dropdown
+function showAutocomplete(suggestions) {
+    const dropdown = document.getElementById('autocompleteDropdown');
+    
+    dropdown.innerHTML = suggestions.map(suggestion => 
+        `<div class="autocomplete-item" onclick="selectAutocompleteItem('${suggestion}')">${suggestion}</div>`
+    ).join('');
+    
+    dropdown.style.display = 'block';
+    autocompleteIndex = -1;
+}
+
+// Hide autocomplete dropdown
+function hideAutocomplete() {
+    setTimeout(() => {
+        document.getElementById('autocompleteDropdown').style.display = 'none';
+    }, 150);
+}
+
+// Select autocomplete item
+function selectAutocompleteItem(suggestion) {
+    document.getElementById('searchInput').value = suggestion;
+    hideAutocomplete();
+    performSearch();
+}
+
+// Set search mode
+function setSearchMode(mode) {
+    currentSearchMode = mode;
+    
+    // Update button states
+    document.querySelectorAll('.mode-button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    
+    // Update placeholder text
+    const searchInput = document.getElementById('searchInput');
+    switch(mode) {
+        case 'semantic':
+            searchInput.placeholder = "Enter your search query... (e.g., 'AI automation in cybersecurity')";
+            break;
+        case 'keyword':
+            searchInput.placeholder = "Enter keywords... (e.g., 'machine learning security')";
+            break;
+        case 'advanced':
+            searchInput.placeholder = "Enter complex query... (e.g., 'threat detection AND automation')";
+            break;
+    }
+}
+
+// Perform search
+async function performSearch() {
+    const query = document.getElementById('searchInput').value.trim();
+    
+    if (!query) {
+        alert('Please enter a search query');
+        return;
+    }
+    
+    // Show loading state
+    showSearchLoading();
+    
+    try {
+        // Build search parameters
+        const params = new URLSearchParams({
+            q: query,
+            limit: document.getElementById('limitFilter').value
+        });
+        
+        // Add filters
+        const typeFilter = document.getElementById('typeFilter').value;
+        const qualityFilter = document.getElementById('qualityFilter').value;
+        const categoryFilter = document.getElementById('categoryFilter').value;
+        
+        if (typeFilter) params.append('type', typeFilter);
+        if (qualityFilter) params.append('quality', qualityFilter);
+        if (categoryFilter) params.append('category', categoryFilter);
+        
+        // Choose API endpoint based on search mode
+        const endpoint = currentSearchMode === 'semantic' ? 
+            '/api/search/semantic' : '/api/search/semantic'; // For now, use semantic for all
+        
+        const response = await fetch(`${endpoint}?${params}`);
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            displaySearchResults(data.search_results);
+            if (data.search_results.insights) {
+                displaySearchInsights(data.search_results.insights);
+            }
+        } else {
+            showSearchError(data.error || 'Search failed');
+        }
+        
+    } catch (error) {
+        console.error('Search error:', error);
+        showSearchError('Network error occurred');
+    }
+}
+
+// Show search loading state
+function showSearchLoading() {
+    const resultsContainer = document.getElementById('resultsContainer');
+    const resultsContent = document.getElementById('resultsContent');
+    
+    resultsContainer.style.display = 'block';
+    document.getElementById('resultsTitle').textContent = 'Searching...';
+    document.getElementById('resultsStats').textContent = '';
+    
+    resultsContent.innerHTML = `
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            Performing ${currentSearchMode} search...
+        </div>
+    `;
+    
+    // Hide suggestions section
+    document.getElementById('suggestionsSection').style.display = 'none';
+}
+
+// Display search results
+function displaySearchResults(searchData) {
+    const resultsContainer = document.getElementById('resultsContainer');
+    const resultsContent = document.getElementById('resultsContent');
+    const resultsTitle = document.getElementById('resultsTitle');
+    const resultsStats = document.getElementById('resultsStats');
+    
+    resultsContainer.style.display = 'block';
+    
+    if (!searchData.results || searchData.results.length === 0) {
+        resultsTitle.textContent = 'No Results Found';
+        resultsStats.textContent = '';
+        resultsContent.innerHTML = `
+            <div class="empty-state">
+                <h3>No articles found</h3>
+                <p>Try different keywords or adjust your filters</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Update header
+    resultsTitle.textContent = `Search Results`;
+    resultsStats.textContent = `${searchData.total_results} articles found`;
+    
+    // Display results
+    resultsContent.innerHTML = searchData.results.map(result => {
+        const qualityClass = getQualityClass(result.quality_score);
+        const semanticScore = (result.semantic_score || 0).toFixed(2);
+        const totalScore = (result.total_score || 0).toFixed(2);
+        
+        return `
+            <div class="result-item ${qualityClass}">
+                <div class="result-title">
+                    <a href="/view_entry/${result.id}" target="_blank">${result.title}</a>
+                    <span style="font-size: 0.8em; color: #6c757d;">#${result.id}</span>
+                </div>
+                <div class="result-meta">
+                    <span><strong>Source:</strong> ${result.source || 'Unknown'}</span>
+                    <span><strong>Category:</strong> ${result.ai_impact_category || 'Uncategorized'}</span>
+                    <span><strong>Created:</strong> ${new Date(result.created_at).toLocaleDateString()}</span>
+                </div>
+                <div class="result-snippet">
+                    ${result.wisdom_nuggets ? result.wisdom_nuggets.substring(0, 200) + '...' : 'No description available'}
+                </div>
+                <div class="result-scores">
+                    <span class="score-badge semantic-score">🧠 Semantic: ${semanticScore}</span>
+                    <span class="score-badge quality-score">⭐ Quality: ${(result.quality_score || 0).toFixed(2)}</span>
+                    <span class="score-badge relevance-score">🎯 Total: ${totalScore}</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Display search insights
+function displaySearchInsights(insights) {
+    const insightsSection = document.getElementById('searchInsights');
+    const insightsGrid = document.getElementById('insightsGrid');
+    
+    if (!insights) {
+        insightsSection.style.display = 'none';
+        return;
+    }
+    
+    insightsSection.style.display = 'block';
+    
+    let insightsHTML = '';
+    
+    // Basic insights
+    insightsHTML += `
+        <div class="insight-card">
+            <div class="insight-title">📊 Results Overview</div>
+            <div class="insight-content">
+                Found ${insights.total_found} articles with ${insights.avg_quality} average quality
+            </div>
+        </div>
+    `;
+    
+    // Category insights
+    if (insights.top_categories && Object.keys(insights.top_categories).length > 0) {
+        const topCategory = Object.entries(insights.top_categories)[0];
+        insightsHTML += `
+            <div class="insight-card">
+                <div class="insight-title">🎯 Top Category</div>
+                <div class="insight-content">
+                    ${topCategory[0]}: ${topCategory[1]} articles
+                </div>
+            </div>
+        `;
+    }
+    
+    // Quality insights
+    if (insights.quality_distribution) {
+        const qd = insights.quality_distribution;
+        insightsHTML += `
+            <div class="insight-card">
+                <div class="insight-title">⭐ Quality Distribution</div>
+                <div class="insight-content">
+                    Excellent: ${qd.excellent}, Good: ${qd.good}, Fair: ${qd.fair}, Poor: ${qd.poor}
+                </div>
+            </div>
+        `;
+    }
+    
+    // Messages
+    if (insights.messages && insights.messages.length > 0) {
+        insightsHTML += `
+            <div class="insight-card">
+                <div class="insight-title">💡 Insights</div>
+                <div class="insight-content">
+                    ${insights.messages.join('<br>')}
+                </div>
+            </div>
+        `;
+    }
+    
+    insightsGrid.innerHTML = insightsHTML;
+}
+
+// Show search error
+function showSearchError(message) {
+    const resultsContainer = document.getElementById('resultsContainer');
+    const resultsContent = document.getElementById('resultsContent');
+    
+    resultsContainer.style.display = 'block';
+    document.getElementById('resultsTitle').textContent = 'Search Error';
+    document.getElementById('resultsStats').textContent = '';
+    
+    resultsContent.innerHTML = `
+        <div class="empty-state">
+            <h3>⚠️ Search Error</h3>
+            <p>${message}</p>
+            <button class="mode-button" onclick="performSearch()">🔄 Try Again</button>
+        </div>
+    `;
+}
+
+// Search suggestion click
+function searchSuggestion(suggestion) {
+    document.getElementById('searchInput').value = suggestion;
+    performSearch();
+}
+
+// Get quality CSS class
+function getQualityClass(score) {
+    if (score >= 0.8) return 'quality-excellent';
+    if (score >= 0.6) return 'quality-good';
+    if (score >= 0.4) return 'quality-fair';
+    return 'quality-poor';
+}
+
+// Load search analytics
+async function loadSearchAnalytics() {
+    try {
+        const response = await fetch('/api/search/analytics');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            // Could update suggestions based on analytics
+            console.log('Search analytics loaded:', data.analytics);
+        }
+    } catch (error) {
+        console.error('Analytics loading error:', error);
+    }
+}
+</script>
+{% endblock %} 

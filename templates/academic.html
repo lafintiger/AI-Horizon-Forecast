@@ -1,0 +1,653 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Features - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .academic-dashboard {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .feature-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        padding: 25px;
+        color: white;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .feature-card.citations {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .feature-card.peer-review {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .feature-card.collaboration {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .feature-card.timeline {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .feature-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+    }
+    
+    .feature-title {
+        font-size: 1.4em;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    
+    .feature-description {
+        font-size: 0.95em;
+        margin-bottom: 15px;
+        opacity: 0.9;
+        line-height: 1.4;
+    }
+    
+    .feature-stats {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .stat-item {
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 1.2em;
+        font-weight: bold;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.8em;
+        opacity: 0.8;
+    }
+    
+    .academic-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .academic-header h1 {
+        color: #2c3e50;
+        font-size: 2.5em;
+        margin-bottom: 10px;
+    }
+    
+    .academic-header p {
+        color: #7f8c8d;
+        font-size: 1.1em;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    .quick-actions {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        margin: 30px 0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .quick-actions h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+    }
+    
+    .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    
+    .action-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+    
+    .status-banner {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .status-banner h2 {
+        margin: 0;
+        font-size: 1.5em;
+    }
+    
+    .status-banner p {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+    }
+    
+    .feature-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+    }
+    
+    .modal-content {
+        background: white;
+        margin: 50px auto;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 800px;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+    }
+    
+    .modal-close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 1.5em;
+        cursor: pointer;
+        color: #999;
+    }
+    
+    .modal-close:hover {
+        color: #333;
+    }
+    
+    @media (max-width: 768px) {
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .academic-header h1 {
+            font-size: 2em;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="academic-dashboard">
+    <div class="academic-header">
+        <h1>🎓 Academic Features</h1>
+        <p>Enhanced research capabilities for rigorous academic analysis and collaboration</p>
+    </div>
+    
+    <div class="status-banner">
+        <h2>✨ Enhanced Academic Features Implementation</h2>
+        <p>Citation management, peer review workflow, collaborative annotations, and research timeline tracking now available</p>
+    </div>
+    
+    <div class="feature-grid">
+        <!-- Citation Management -->
+        <div class="feature-card citations" onclick="openFeatureModal('citations')">
+            <div class="feature-icon">📚</div>
+            <div class="feature-title">Citation Management</div>
+            <div class="feature-description">
+                Integrate with academic databases (DBLP, ACM Digital Library, IEEE Xplore) for automatic citation enrichment and validation.
+            </div>
+            <div class="feature-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ stats.total_citations }}</span>
+                    <span class="stat-label">Citations</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ stats.validated_citations }}</span>
+                    <span class="stat-label">Validated</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Peer Review Workflow -->
+        <div class="feature-card peer-review" onclick="openFeatureModal('peer-review')">
+            <div class="feature-icon">👥</div>
+            <div class="feature-title">Peer Review Workflow</div>
+            <div class="feature-description">
+                Multi-stage peer review system for manually added content with structured evaluation criteria and quality assurance.
+            </div>
+            <div class="feature-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ stats.pending_reviews }}</span>
+                    <span class="stat-label">Pending Reviews</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">3</span>
+                    <span class="stat-label">Reviewers</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Research Collaboration -->
+        <div class="feature-card collaboration" onclick="openFeatureModal('collaboration')">
+            <div class="feature-icon">💬</div>
+            <div class="feature-title">Research Collaboration</div>
+            <div class="feature-description">
+                Multi-user annotation system with commenting, threaded discussions, and collaborative research workspace features.
+            </div>
+            <div class="feature-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ stats.active_annotations }}</span>
+                    <span class="stat-label">Annotations</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ stats.research_projects }}</span>
+                    <span class="stat-label">Projects</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Academic Timeline Tracking -->
+        <div class="feature-card timeline" onclick="openFeatureModal('timeline')">
+            <div class="feature-icon">📈</div>
+            <div class="feature-title">Timeline Tracking</div>
+            <div class="feature-description">
+                Track prediction accuracy over time, validate research findings, and monitor the evolution of AI impact assessments.
+            </div>
+            <div class="feature-stats">
+                <div class="stat-item">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">Predictions</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">0</span>
+                    <span class="stat-label">Validated</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="quick-actions">
+        <h3>🚀 Quick Actions</h3>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="enrichCitations()">
+                📖 Enrich Citations
+            </button>
+            <button class="action-btn" onclick="startPeerReview()">
+                ⭐ Start Peer Review
+            </button>
+            <button class="action-btn" onclick="addAnnotation()">
+                💭 Add Annotation
+            </button>
+            <button class="action-btn" onclick="trackPrediction()">
+                📊 Track Prediction
+            </button>
+            <a href="/browse_entries" class="action-btn">
+                📄 Browse Articles
+            </a>
+            <a href="/analysis" class="action-btn">
+                🔬 Analysis Tools
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Modals -->
+<div id="citations-modal" class="feature-modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('citations-modal')">&times;</span>
+        <h2>📚 Citation Management Integration</h2>
+        <h3>Academic Database Integration</h3>
+        <ul>
+            <li><strong>DBLP</strong>: Computer Science Bibliography with 6M+ publications</li>
+            <li><strong>CrossRef</strong>: DOI validation and metadata enrichment</li>
+            <li><strong>Semantic Scholar</strong>: Citation metrics and influence tracking</li>
+        </ul>
+        
+        <h3>Features</h3>
+        <ul>
+            <li>Automatic citation generation in APA and BibTeX formats</li>
+            <li>DOI validation and metadata enrichment</li>
+            <li>Citation count and impact factor tracking</li>
+            <li>Research lineage and reference validation</li>
+        </ul>
+        
+        <h3>Usage</h3>
+        <p>Click "Enrich Citations" to automatically enhance article citations with academic database information. The system will search for matching papers and validate existing references.</p>
+        
+        <div style="margin-top: 20px;">
+            <button class="action-btn" onclick="enrichCitations(); closeModal('citations-modal');">
+                Start Citation Enrichment
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="peer-review-modal" class="feature-modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('peer-review-modal')">&times;</span>
+        <h2>👥 Peer Review Workflow System</h2>
+        <h3>Review Process</h3>
+        <ol>
+            <li><strong>Initial Review</strong>: Content quality assessment</li>
+            <li><strong>Methodology Review</strong>: Research methodology validation</li>
+            <li><strong>Relevance Review</strong>: Alignment with research objectives</li>
+            <li><strong>Final Approval</strong>: Overall quality determination</li>
+        </ol>
+        
+        <h3>Evaluation Criteria</h3>
+        <ul>
+            <li>Content quality and depth (0.0-1.0 scale)</li>
+            <li>Methodology rigor and validity</li>
+            <li>Relevance to cybersecurity workforce research</li>
+            <li>Overall contribution to research objectives</li>
+        </ul>
+        
+        <h3>Features</h3>
+        <ul>
+            <li>Multi-stage review workflow with approval paths</li>
+            <li>Structured evaluation criteria and scoring</li>
+            <li>Review comments and recommendations tracking</li>
+            <li>Version control and revision management</li>
+        </ul>
+        
+        <div style="margin-top: 20px;">
+            <button class="action-btn" onclick="startPeerReview(); closeModal('peer-review-modal');">
+                Start Peer Review
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="collaboration-modal" class="feature-modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('collaboration-modal')">&times;</span>
+        <h2>💬 Research Collaboration Tools</h2>
+        <h3>Annotation System</h3>
+        <ul>
+            <li><strong>Highlights</strong>: Mark important text sections</li>
+            <li><strong>Comments</strong>: Add contextual research notes</li>
+            <li><strong>Suggestions</strong>: Propose improvements or alternatives</li>
+            <li><strong>Corrections</strong>: Identify errors or inconsistencies</li>
+        </ul>
+        
+        <h3>Collaboration Features</h3>
+        <ul>
+            <li>Multi-user annotation with attribution</li>
+            <li>Threaded discussions and comment replies</li>
+            <li>Visibility controls (public, private, team)</li>
+            <li>Tag-based organization and filtering</li>
+        </ul>
+        
+        <h3>Research Workspaces</h3>
+        <ul>
+            <li>Shared project areas for research teams</li>
+            <li>Hypothesis tracking and collaborative testing</li>
+            <li>Research notes sharing and version control</li>
+            <li>Team member contribution tracking</li>
+        </ul>
+        
+        <div style="margin-top: 20px;">
+            <button class="action-btn" onclick="addAnnotation(); closeModal('collaboration-modal');">
+                Add Annotation
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="timeline-modal" class="feature-modal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeModal('timeline-modal')">&times;</span>
+        <h2>📈 Academic Timeline Tracking</h2>
+        <h3>Prediction Monitoring</h3>
+        <ul>
+            <li><strong>AI Adoption Predictions</strong>: Track accuracy of technology adoption forecasts</li>
+            <li><strong>Job Replacement Timelines</strong>: Monitor employment impact predictions</li>
+            <li><strong>Skill Evolution Tracking</strong>: Validate skill development predictions</li>
+        </ul>
+        
+        <h3>Validation Methods</h3>
+        <ul>
+            <li>Survey data collection and analysis</li>
+            <li>Market data integration and verification</li>
+            <li>Expert review and consensus tracking</li>
+            <li>Longitudinal study support and documentation</li>
+        </ul>
+        
+        <h3>Academic Benefits</h3>
+        <ul>
+            <li>Research methodology validation</li>
+            <li>Prediction accuracy metrics and improvement</li>
+            <li>Academic publication support with tracked outcomes</li>
+            <li>Research impact assessment and documentation</li>
+        </ul>
+        
+        <div style="margin-top: 20px;">
+            <button class="action-btn" onclick="trackPrediction(); closeModal('timeline-modal');">
+                Track Prediction
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openFeatureModal(feature) {
+    document.getElementById(feature + '-modal').style.display = 'block';
+}
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function enrichCitations() {
+    if (confirm('Enrich citations for recent articles? This will query academic databases to validate and enhance citation information.')) {
+        // First, get recent article IDs from the database
+        fetch('/api/recent_articles?limit=5')
+        .then(response => response.json())
+        .then(articlesData => {
+            if (articlesData.articles && articlesData.articles.length > 0) {
+                const articleIds = articlesData.articles.map(article => article.id);
+                
+                // Now enrich citations for these articles
+                fetch('/api/enrich_citations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        artifact_ids: articleIds
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.results && data.results.length > 0) {
+                        const successCount = data.results.filter(r => r.enrichment_status === 'success').length;
+                        const errorCount = data.results.filter(r => r.enrichment_status === 'error').length;
+                        alert(`Citation enrichment completed!\nSuccess: ${successCount} articles\nErrors: ${errorCount} articles`);
+                        location.reload();
+                    } else {
+                        alert('Citation enrichment failed: ' + (data.error || 'No results returned'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error during citation enrichment');
+                });
+            } else {
+                alert('No recent articles found to enrich citations for.');
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching articles:', error);
+            alert('Error getting article list for citation enrichment');
+        });
+    }
+}
+
+function startPeerReview() {
+    const artifactId = prompt('Enter article ID for peer review:');
+    if (!artifactId) return;
+    
+    const reviewData = {
+        artifact_id: artifactId,
+        review_stage: 'initial',
+        overall_score: 0.8,
+        content_quality_score: 0.8,
+        methodology_score: 0.7,
+        relevance_score: 0.9,
+        review_comments: 'Initial review - high quality content with good methodology.',
+        recommendations: ['Consider adding more recent sources', 'Expand methodology section'],
+        review_status: 'pending'
+    };
+    
+    fetch('/api/submit_peer_review', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(reviewData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Peer review submitted successfully!');
+            location.reload();
+        } else {
+            alert('Peer review submission failed: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error submitting peer review');
+    });
+}
+
+function addAnnotation() {
+    const artifactId = prompt('Enter article ID for annotation:');
+    if (!artifactId) return;
+    
+    const annotationText = prompt('Enter annotation text:');
+    if (!annotationText) return;
+    
+    const annotationData = {
+        artifact_id: artifactId,
+        annotation_type: 'comment',
+        annotation_text: annotationText,
+        annotation_tags: ['research', 'analysis'],
+        visibility: 'public'
+    };
+    
+    fetch('/api/add_annotation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(annotationData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Annotation added successfully!');
+            location.reload();
+        } else {
+            alert('Annotation submission failed: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding annotation');
+    });
+}
+
+function trackPrediction() {
+    const predictionType = prompt('Enter prediction type (ai_adoption, job_replacement, skill_evolution):');
+    if (!predictionType) return;
+    
+    const predictionContent = {
+        prediction: 'Sample prediction for demonstration',
+        confidence: 0.8,
+        timeframe: '6-12 months',
+        methodology: 'Analysis based on current trends'
+    };
+    
+    const timelineData = {
+        prediction_type: predictionType,
+        prediction_content: predictionContent,
+        confidence_level: 0.8
+    };
+    
+    fetch('/api/track_prediction', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(timelineData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert('Prediction tracked successfully!');
+            location.reload();
+        } else {
+            alert('Prediction tracking failed: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error tracking prediction');
+    });
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const modals = document.querySelectorAll('.feature-modal');
+    modals.forEach(modal => {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %} 

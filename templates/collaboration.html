@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block title %}Research Collaboration - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .collaboration-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+    }
+
+    .collaboration-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-left: 5px solid #28a745;
+    }
+
+    .collaboration-header h1 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 2.2em;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        text-align: center;
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-value {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: #28a745;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.9em;
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .activity-feed {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .feed-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 1.1em;
+    }
+
+    .feed-content {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+
+    .activity-item {
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        transition: background-color 0.3s ease;
+    }
+
+    .activity-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .activity-user {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .activity-time {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+
+    .activity-type {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .type-comment { background: #d1ecf1; color: #0c5460; }
+    .type-reply { background: #fff3cd; color: #856404; }
+    .type-highlight { background: #f8d7da; color: #721c24; }
+    .type-note { background: #d4edda; color: #155724; }
+
+    .activity-content {
+        color: #495057;
+        line-height: 1.5;
+        margin-bottom: 10px;
+    }
+
+    .activity-artifact {
+        font-size: 0.9em;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .sidebar-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .sidebar-header {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+    }
+
+    .sidebar-content {
+        padding: 20px;
+    }
+
+    .user-stat {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .user-stat:last-child {
+        border-bottom: none;
+    }
+
+    .user-stat-label {
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .user-stat-value {
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    .project-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .project-item:last-child {
+        border-bottom: none;
+    }
+
+    .project-name {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .project-description {
+        color: #6c757d;
+        font-size: 0.9em;
+        margin-bottom: 8px;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.8em;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-active { background: #d4edda; color: #155724; }
+    .status-planning { background: #fff3cd; color: #856404; }
+    .status-completed { background: #d1ecf1; color: #0c5460; }
+    .status-paused { background: #f8d7da; color: #721c24; }
+
+    .collaboration-tools {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-top: 30px;
+    }
+
+    .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+
+    .tool-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .tool-card:hover {
+        border-color: #007bff;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    .tool-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+    }
+
+    .tool-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .tool-description {
+        color: #6c757d;
+        font-size: 0.9em;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .empty-state h3 {
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 1200px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        }
+        
+        .tools-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="collaboration-container">
+    <!-- Header -->
+    <div class="collaboration-header">
+        <h1>
+            👥 Research Collaboration
+        </h1>
+        <p style="color: #6c757d; margin: 0;">Collaborate with team members through annotations, discussions, and shared research projects</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ collaboration_metrics.total_collaborators }}</div>
+            <div class="stat-label">Active Collaborators</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ collaboration_metrics.total_annotations }}</div>
+            <div class="stat-label">Total Annotations</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ collaboration_metrics.active_discussions }}</div>
+            <div class="stat-label">Active Discussions</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-value">{{ active_projects|length }}</div>
+            <div class="stat-label">Research Projects</div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="main-grid">
+        <!-- Activity Feed -->
+        <div class="activity-feed">
+            <div class="feed-header">
+                📝 Recent Collaborative Activity
+            </div>
+            <div class="feed-content">
+                {% if recent_annotations %}
+                    {% for activity in recent_annotations %}
+                    <div class="activity-item">
+                        <div class="activity-header">
+                            <span class="activity-user">{{ activity.username }}</span>
+                            <span class="activity-time">{{ activity.created_at }}</span>
+                        </div>
+                        
+                        <div class="activity-type type-{{ activity.type }}">
+                            {{ activity.type }}
+                        </div>
+                        
+                        <div class="activity-content">
+                            {{ activity.content[:200] }}{% if activity.content|length > 200 %}...{% endif %}
+                        </div>
+                        
+                        <div class="activity-artifact">
+                            📄 {{ activity.artifact_title }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <h3>No collaborative activity yet</h3>
+                        <p>Start collaborating by adding annotations to research articles!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- User Statistics -->
+            <div class="sidebar-card">
+                <div class="sidebar-header">
+                    📊 Your Collaboration Stats
+                </div>
+                <div class="sidebar-content">
+                    <div class="user-stat">
+                        <span class="user-stat-label">Total Annotations</span>
+                        <span class="user-stat-value">{{ user_stats.total_annotations }}</span>
+                    </div>
+                    <div class="user-stat">
+                        <span class="user-stat-label">Comments</span>
+                        <span class="user-stat-value">{{ user_stats.comments }}</span>
+                    </div>
+                    <div class="user-stat">
+                        <span class="user-stat-label">Replies</span>
+                        <span class="user-stat-value">{{ user_stats.replies }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Projects -->
+            <div class="sidebar-card">
+                <div class="sidebar-header">
+                    🔬 Research Projects
+                </div>
+                <div class="sidebar-content">
+                    {% if active_projects %}
+                        {% for project in active_projects %}
+                        <div class="project-item">
+                            <div class="project-name">{{ project.name }}</div>
+                            <div class="project-description">{{ project.description[:100] }}{% if project.description|length > 100 %}...{% endif %}</div>
+                            <span class="project-status status-{{ project.status }}">{{ project.status }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="text-align: center; color: #6c757d; padding: 20px;">
+                            <p>No active projects</p>
+                            <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Collaboration Tools -->
+    <div class="collaboration-tools">
+        <h3 style="color: #2c3e50; margin: 0 0 20px 0;">🛠️ Collaboration Tools</h3>
+        
+        <div class="tools-grid">
+            <div class="tool-card">
+                <div class="tool-icon">💬</div>
+                <div class="tool-title">Annotation System</div>
+                <div class="tool-description">
+                    Add comments, highlights, and notes directly to research articles with threaded discussions.
+                </div>
+                <a href="/browse_entries" class="btn btn-primary">Start Annotating</a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">🔗</div>
+                <div class="tool-title">Citation Networks</div>
+                <div class="tool-description">
+                    Explore connections between research articles and build comprehensive citation networks.
+                </div>
+                <a href="/academic" class="btn btn-success">View Citations</a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">👥</div>
+                <div class="tool-title">Team Reviews</div>
+                <div class="tool-description">
+                    Collaborate on peer reviews with structured feedback and quality assessment workflows.
+                </div>
+                <a href="/peer_review" class="btn btn-secondary">Review Articles</a>
+            </div>
+
+            <div class="tool-card">
+                <div class="tool-icon">📊</div>
+                <div class="tool-title">Research Analytics</div>
+                <div class="tool-description">
+                    Track research trends, collaboration patterns, and impact metrics across projects.
+                </div>
+                <button class="btn btn-primary" onclick="viewAnalytics()">View Analytics</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function createProject() {
+    const projectName = prompt('Enter project name:');
+    if (projectName) {
+        const projectDescription = prompt('Enter project description:');
+        
+        // Create new research project
+        fetch('/api/create_research_project', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                name: projectName,
+                description: projectDescription || '',
+                status: 'planning'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                alert('✅ Project created successfully!');
+                window.location.reload();
+            } else {
+                alert('❌ Error creating project: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error creating project:', error);
+            alert('❌ Error creating project. Please try again.');
+        });
+    }
+}
+
+function viewAnalytics() {
+    alert('📊 Advanced analytics coming soon! This will show collaboration patterns, research impact metrics, and team productivity insights.');
+}
+
+// Real-time activity updates (basic polling)
+function updateActivity() {
+    fetch('/api/collaboration/activity')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' && data.activities) {
+                // Update activity feed with new activities
+                console.log('Updated activities:', data.activities);
+            }
+        })
+        .catch(error => console.error('Error updating activity:', error));
+}
+
+// Update activity every 30 seconds
+setInterval(updateActivity, 30000);
+</script>
+{% endblock %} 

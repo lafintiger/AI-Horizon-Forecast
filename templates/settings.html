@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - AI-Horizon{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+
+        .header {
+            text-align: center;
+            color: #000000;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #000000;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #000000;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.3px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .coming-soon {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .coming-soon h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="main-content">
+<!-- Navigation Header -->
+        
+
+        <div class="header">
+            <h1>⚙️ System Settings</h1>
+            <p>Configure collection parameters and system preferences</p>
+        </div>
+
+        <div class="card">
+            <div class="coming-soon">
+                <h2>🚧 Coming Soon</h2>
+                <p>System configuration features are currently under development.</p>
+                <p>This page will include:</p>
+                <ul style="text-align: left; margin-top: 20px; max-width: 400px; margin-left: auto; margin-right: auto;">
+                    <li>🔧 Collection frequency settings</li>
+                    <li>🎯 Search query customization</li>
+                    <li>📊 Report generation preferences</li>
+                    <li>🔐 API key management</li>
+                    <li>📁 Data export/import options</li>
+                    <li>🎓 Student cohort configuration</li>
+                </ul>
+                <p style="margin-top: 30px;">
+                    <a href="/" style="color: #4299e1; text-decoration: none;">← Return to Dashboard</a>
+                </p>
+            </div>
+        </div>
+    
+    </div>
+{% endblock %}

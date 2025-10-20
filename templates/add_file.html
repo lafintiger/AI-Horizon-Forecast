@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}Add File - AI-Horizon{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .file-input {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            padding: 20px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s;
+        }
+
+        .file-input-label:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #5a67d8;
+        }
+
+        .form-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .help-section {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .file-info {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="main-content">
+<div class="nav-header">
+            <h1 style="color: white; margin: 0;">🚀 AI-Horizon Manual Entry</h1>
+            <div class="nav-links">
+                <a href="/" class="nav-link">📊 Status Dashboard</a>
+                <a href="/reports" class="nav-link">📋 Reports</a>
+                <a href="/analysis" class="nav-link">🔍 Analysis</a>
+                <a href="/reprocess" class="nav-link">🔄 Reprocess</a>
+                <a href="/methodology" class="nav-link">📖 Methodology</a>
+                <a href="/cost-analysis" class="nav-link">💰 Cost Analysis</a>
+                <a href="/manual-entry" class="nav-link active">📝 Manual Entry</a>
+                <a href="/settings" class="nav-link">⚙️ Settings</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h2 style="color: #667eea; margin-bottom: 30px;">📁 Upload Document</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('add_file') }}" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="file" class="form-label">📄 Select Document *</label>
+                    <div class="file-input">
+                        <input type="file" id="file" name="file" accept=".pdf,.txt,.docx,.doc" required>
+                        <label for="file" class="file-input-label">
+                            <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                            <div style="font-size: 18px; font-weight: 600; margin-bottom: 5px;">Choose a file or drag and drop</div>
+                            <div style="font-size: 14px; color: #666;">PDF, TXT, DOCX, DOC (Max 50MB)</div>
+                        </label>
+                    </div>
+                    <div class="file-info" id="fileInfo">
+                        <strong>Selected file:</strong> <span id="fileName"></span><br>
+                        <strong>Size:</strong> <span id="fileSize"></span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="title" class="form-label">📋 Document Title</label>
+                    <input type="text" class="form-control" id="title" name="title" 
+                           placeholder="Enter a descriptive title (optional)"
+                           value="{{ request.form.get('title', '') }}">
+                    <div class="form-text">
+                        If left empty, the filename will be used as the title.
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="category" class="form-label">🏷️ AI Impact Category</label>
+                    <select class="form-control" id="category" name="category">
+                        <option value="general" {% if request.form.get('category') == 'general' %}selected{% endif %}>General</option>
+                        <option value="replace" {% if request.form.get('category') == 'replace' %}selected{% endif %}>Replace - AI replacing jobs</option>
+                        <option value="augment" {% if request.form.get('category') == 'augment' %}selected{% endif %}>Augment - AI assisting humans</option>
+                        <option value="new_tasks" {% if request.form.get('category') == 'new_tasks' %}selected{% endif %}>New Tasks - Jobs created by AI</option>
+                        <option value="human_only" {% if request.form.get('category') == 'human_only' %}selected{% endif %}>Human-Only - Tasks requiring human expertise</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="notes" class="form-label">📝 Notes</label>
+                    <textarea class="form-control" id="notes" name="notes" rows="3" 
+                              placeholder="Add any notes about why this document is relevant (optional)">{{ request.form.get('notes', '') }}</textarea>
+                </div>
+                
+                <div class="button-group">
+                    <a href="{{ url_for('manual_entry') }}" class="btn btn-secondary">
+                        ← Back to Manual Entry
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        📤 Upload Document
+                    </button>
+                </div>
+            </form>
+
+            <div class="help-section">
+                <h5 style="color: #667eea; margin-bottom: 20px;">❓ Help & Tips</h5>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <div>
+                        <h6 style="color: #667eea; margin-bottom: 15px;">📂 Supported Formats</h6>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="padding: 5px 0;">• PDF documents</li>
+                            <li style="padding: 5px 0;">• Plain text files (.txt)</li>
+                            <li style="padding: 5px 0;">• Microsoft Word (.docx, .doc)</li>
+                            <li style="padding: 5px 0;">• Maximum file size: 50MB</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h6 style="color: #667eea; margin-bottom: 15px;">📋 Document Types</h6>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="padding: 5px 0;">• Research papers and reports</li>
+                            <li style="padding: 5px 0;">• Industry whitepapers</li>
+                            <li style="padding: 5px 0;">• Government publications</li>
+                            <li style="padding: 5px 0;">• Academic articles</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255, 255, 255, 0.7); border-radius: 10px; padding: 15px; margin-top: 20px;">
+                    <strong>🔒 Security:</strong> All uploaded files are stored securely and processed locally. Text content will be extracted for analysis while preserving the original file.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            if (file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                fileInfo.style.display = 'block';
+                
+                // Auto-fill title if empty
+                const titleField = document.getElementById('title');
+                if (!titleField.value) {
+                    const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                    titleField.value = nameWithoutExt;
+                }
+            } else {
+                fileInfo.style.display = 'none';
+            }
+        });
+    </script>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            
+            if (file) {
+                fileName.textContent = file.name;
+                fileSize.textContent = (file.size / 1024 / 1024).toFixed(2) + ' MB';
+                fileInfo.style.display = 'block';
+                
+                // Auto-fill title if empty
+                const titleField = document.getElementById('title');
+                if (!titleField.value) {
+                    const nameWithoutExt = file.name.replace(/\.[^/.]+$/, "");
+                    titleField.value = nameWithoutExt;
+                }
+            } else {
+                fileInfo.style.display = 'none';
+            }
+        });
+</script>
+{% endblock %}

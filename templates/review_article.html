@@ -1,0 +1,814 @@
+{% extends "base.html" %}
+
+{% block title %}Review Article - AI-Horizon{% endblock %}
+
+{% block head %}
+<style>
+    .review-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+    }
+
+    .review-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-left: 5px solid #007bff;
+    }
+
+    .review-header h1 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+        font-size: 2.2em;
+    }
+
+    .review-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .meta-item {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        border-left: 3px solid #007bff;
+    }
+
+    .meta-label {
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.9em;
+    }
+
+    .meta-value {
+        color: #2c3e50;
+        margin-top: 5px;
+    }
+
+    .review-content-grid {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+
+    .article-content {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .content-section {
+        margin-bottom: 25px;
+    }
+
+    .content-section h3 {
+        color: #2c3e50;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .content-text {
+        line-height: 1.6;
+        color: #495057;
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #007bff;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .review-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .review-form-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .review-form-card h3 {
+        color: #2c3e50;
+        margin: 0 0 20px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #495057;
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: border-color 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+    }
+
+    .form-control textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .rating-group {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .rating-item {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+
+    .rating-item label {
+        margin-bottom: 10px;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .rating-scale {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .rating-scale input[type="radio"] {
+        margin: 0 5px 0 0;
+    }
+
+    .scale-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-review { background: #d1ecf1; color: #0c5460; }
+    .status-approved { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+
+    .review-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .review-history {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-top: 30px;
+    }
+
+    .history-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        border-left: 4px solid #e9ecef;
+        margin-bottom: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .history-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #007bff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+    }
+
+    .history-content {
+        flex: 1;
+    }
+
+    .history-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .history-user {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .history-time {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .history-comment {
+        color: #495057;
+        line-height: 1.5;
+    }
+
+    .workflow-tracker {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .workflow-steps {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+    }
+
+    .workflow-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .step-active {
+        background: #007bff;
+        color: white;
+    }
+
+    .step-completed {
+        background: #28a745;
+        color: white;
+    }
+
+    .step-pending {
+        background: #e9ecef;
+        color: #6c757d;
+    }
+
+    .step-label {
+        font-size: 12px;
+        text-align: center;
+        color: #495057;
+        max-width: 80px;
+    }
+
+    .workflow-line {
+        position: absolute;
+        top: 20px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #e9ecef;
+        z-index: 1;
+    }
+
+    .progress-indicator {
+        background: #007bff;
+        height: 100%;
+        transition: width 0.3s ease;
+    }
+
+    @media (max-width: 1200px) {
+        .review-content-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .review-sidebar {
+            order: -1;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .rating-group {
+            grid-template-columns: 1fr;
+        }
+        
+        .review-actions {
+            flex-direction: column;
+        }
+        
+        .workflow-steps {
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .workflow-line {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-container">
+    <!-- Article Header -->
+    <div class="review-header">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <h1>{{ article.title if article.title else 'Untitled Article' }}</h1>
+                <p style="color: #6c757d; margin: 0;">Review and provide feedback on this research article</p>
+            </div>
+            <div class="status-badge status-{{ article.workflow_state if article.workflow_state else 'pending' }}">
+                {{ article.workflow_state.replace('_', ' ').title() if article.workflow_state else 'Pending Review' }}
+            </div>
+        </div>
+        
+        <div class="review-meta">
+            <div class="meta-item">
+                <div class="meta-label">Artifact ID</div>
+                <div class="meta-value">{{ artifact_id }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Source</div>
+                <div class="meta-value">{{ article.source if article.source else 'Manual Entry' }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Added Date</div>
+                <div class="meta-value">{{ article.created_at.strftime('%B %d, %Y') if article.created_at else 'Unknown' }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">Categories</div>
+                <div class="meta-value">{{ article.categories if article.categories else 'Uncategorized' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Workflow Tracker -->
+    <div class="workflow-tracker" data-current-step="{{ current_step if current_step else 1 }}" data-progress="{{ workflow_progress if workflow_progress else 25 }}">
+        <h3 style="margin: 0 0 20px 0; color: #2c3e50;">📋 Review Workflow Progress</h3>
+        <div class="workflow-steps">
+            <div class="workflow-line">
+                <div class="progress-indicator" id="progressBar"></div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="step-circle step-completed">1</div>
+                <div class="step-label">Submitted</div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="step-circle" id="step2">2</div>
+                <div class="step-label">Under Review</div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="step-circle" id="step3">3</div>
+                <div class="step-label">Quality Check</div>
+            </div>
+            
+            <div class="workflow-step">
+                <div class="step-circle" id="step4">4</div>
+                <div class="step-label">Final Decision</div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Main Content Grid -->
+    <div class="review-content-grid">
+        <!-- Article Content -->
+        <div class="article-content">
+            <div class="content-section">
+                <h3>📄 Article Summary</h3>
+                <div class="content-text">
+                    {{ article.summary if article.summary else 'No summary available for this article.' }}
+                </div>
+            </div>
+
+            {% if article.content %}
+            <div class="content-section">
+                <h3>📝 Full Content</h3>
+                <div class="content-text">
+                    {{ article.content[:1000] }}{% if article.content|length > 1000 %}...{% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if article.url %}
+            <div class="content-section">
+                <h3>🔗 Source URL</h3>
+                <div class="content-text">
+                    <a href="{{ article.url }}" target="_blank" style="color: #007bff; text-decoration: none;">
+                        {{ article.url }}
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if article.wisdom_nuggets %}
+            <div class="content-section">
+                <h3>💎 Key Insights</h3>
+                <div class="content-text">
+                    {% for nugget in article.wisdom_nuggets[:3] %}
+                        <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px;">
+                            <strong>{{ nugget.category }}:</strong> {{ nugget.content }}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Review Sidebar -->
+        <div class="review-sidebar">
+            <!-- Review Form -->
+            <div class="review-form-card">
+                <h3>✍️ Submit Review</h3>
+                <form id="reviewForm">
+                    <input type="hidden" id="artifactId" value="{{ artifact_id }}">
+                    
+                    <div class="rating-group">
+                        <div class="rating-item">
+                            <label>Quality Score</label>
+                            <div class="rating-scale">
+                                {% for i in range(1, 6) %}
+                                <label>
+                                    <input type="radio" name="quality_score" value="{{ i }}" required>
+                                    {{ i }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <div class="scale-labels">
+                                <span>Poor</span>
+                                <span>Excellent</span>
+                            </div>
+                        </div>
+
+                        <div class="rating-item">
+                            <label>Relevance Score</label>
+                            <div class="rating-scale">
+                                {% for i in range(1, 6) %}
+                                <label>
+                                    <input type="radio" name="relevance_score" value="{{ i }}" required>
+                                    {{ i }}
+                                </label>
+                                {% endfor %}
+                            </div>
+                            <div class="scale-labels">
+                                <span>Irrelevant</span>
+                                <span>Highly Relevant</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recommendation">Recommendation</label>
+                        <select class="form-control" id="recommendation" name="recommendation" required>
+                            <option value="">Select recommendation...</option>
+                            <option value="accept">Accept</option>
+                            <option value="accept_with_revisions">Accept with Minor Revisions</option>
+                            <option value="major_revisions">Requires Major Revisions</option>
+                            <option value="reject">Reject</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="comments">Review Comments</label>
+                        <textarea class="form-control" id="comments" name="comments" rows="6" 
+                                placeholder="Provide detailed feedback on content quality, accuracy, relevance, and any recommendations for improvement..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="strengths">Key Strengths</label>
+                        <textarea class="form-control" id="strengths" name="strengths" rows="3" 
+                                placeholder="What are the main strengths of this article?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weaknesses">Areas for Improvement</label>
+                        <textarea class="form-control" id="weaknesses" name="weaknesses" rows="3" 
+                                placeholder="What aspects could be improved?"></textarea>
+                    </div>
+
+                    <div class="review-actions">
+                        <button type="submit" class="btn btn-primary">
+                            📝 Submit Review
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="saveAsDraft()">
+                            💾 Save Draft
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="review-form-card">
+                <h3>⚡ Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button class="btn btn-success" onclick="quickApprove()">
+                        ✅ Quick Approve
+                    </button>
+                    <button class="btn btn-danger" onclick="quickReject()">
+                        ❌ Quick Reject
+                    </button>
+                    <button class="btn btn-secondary" onclick="requestMoreInfo()">
+                        ❓ Request More Info
+                    </button>
+                    <button class="btn btn-secondary" onclick="assignToOtherReviewer()">
+                        👥 Reassign Review
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review History -->
+    <div class="review-history">
+        <h3 style="margin: 0 0 20px 0; color: #2c3e50;">📚 Review History & Comments</h3>
+        
+        {% if reviews %}
+            {% for review in reviews %}
+            <div class="history-item">
+                <div class="history-avatar">
+                    {{ review.reviewer_username[0].upper() }}
+                </div>
+                <div class="history-content">
+                    <div class="history-meta">
+                        <span class="history-user">{{ review.reviewer_username }}</span>
+                        <span class="history-time">{{ review.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                    <div class="history-comment">
+                        <strong>Recommendation:</strong> {{ review.recommendation.replace('_', ' ').title() }}<br>
+                        <strong>Quality:</strong> {{ review.quality_score }}/5 | 
+                        <strong>Relevance:</strong> {{ review.relevance_score }}/5<br>
+                        <div style="margin-top: 8px;">{{ review.comments }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; color: #6c757d; padding: 40px;">
+                <h4>No reviews yet</h4>
+                <p>Be the first to review this article!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Initialize workflow tracker
+document.addEventListener('DOMContentLoaded', function() {
+    const tracker = document.querySelector('.workflow-tracker');
+    if (tracker) {
+        const currentStep = parseInt(tracker.getAttribute('data-current-step')) || 1;
+        const progress = parseInt(tracker.getAttribute('data-progress')) || 25;
+        
+        // Set progress bar width
+        const progressBar = document.getElementById('progressBar');
+        if (progressBar) {
+            progressBar.style.width = progress + '%';
+        }
+        
+        // Set step classes
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+        
+        if (step2) {
+            step2.className = currentStep >= 2 ? 'step-circle step-active' : 'step-circle step-pending';
+        }
+        if (step3) {
+            step3.className = currentStep >= 3 ? 'step-circle step-completed' : 'step-circle step-pending';
+        }
+        if (step4) {
+            step4.className = currentStep >= 4 ? 'step-circle step-completed' : 'step-circle step-pending';
+        }
+    }
+});
+
+// Submit review form
+document.getElementById('reviewForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const reviewData = {
+        artifact_id: document.getElementById('artifactId').value,
+        quality_score: parseInt(formData.get('quality_score')),
+        relevance_score: parseInt(formData.get('relevance_score')),
+        recommendation: formData.get('recommendation'),
+        comments: formData.get('comments'),
+        strengths: formData.get('strengths'),
+        weaknesses: formData.get('weaknesses')
+    };
+
+    try {
+        const response = await fetch('/api/submit_peer_review', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(reviewData)
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            alert('✅ Review submitted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Error submitting review: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error submitting review:', error);
+        alert('❌ Error submitting review. Please try again.');
+    }
+});
+
+// Save draft functionality
+function saveAsDraft() {
+    const formData = new FormData(document.getElementById('reviewForm'));
+    const draftData = {
+        artifact_id: document.getElementById('artifactId').value,
+        quality_score: formData.get('quality_score'),
+        relevance_score: formData.get('relevance_score'),
+        recommendation: formData.get('recommendation'),
+        comments: formData.get('comments'),
+        strengths: formData.get('strengths'),
+        weaknesses: formData.get('weaknesses'),
+        is_draft: true
+    };
+
+    localStorage.setItem('review_draft_' + draftData.artifact_id, JSON.stringify(draftData));
+    alert('💾 Draft saved locally!');
+}
+
+// Load draft on page load
+window.addEventListener('load', function() {
+    const draftKey = 'review_draft_' + document.getElementById('artifactId').value;
+    const draft = localStorage.getItem(draftKey);
+    
+    if (draft) {
+        const draftData = JSON.parse(draft);
+        
+        if (draftData.quality_score) {
+            document.querySelector(`input[name="quality_score"][value="${draftData.quality_score}"]`).checked = true;
+        }
+        if (draftData.relevance_score) {
+            document.querySelector(`input[name="relevance_score"][value="${draftData.relevance_score}"]`).checked = true;
+        }
+        if (draftData.recommendation) {
+            document.getElementById('recommendation').value = draftData.recommendation;
+        }
+        if (draftData.comments) {
+            document.getElementById('comments').value = draftData.comments;
+        }
+        if (draftData.strengths) {
+            document.getElementById('strengths').value = draftData.strengths;
+        }
+        if (draftData.weaknesses) {
+            document.getElementById('weaknesses').value = draftData.weaknesses;
+        }
+    }
+});
+
+// Quick action functions
+async function quickApprove() {
+    if (confirm('Are you sure you want to quickly approve this article?')) {
+        await submitQuickReview('accept', 5, 5, 'Quick approval - meets quality standards');
+    }
+}
+
+async function quickReject() {
+    if (confirm('Are you sure you want to quickly reject this article?')) {
+        await submitQuickReview('reject', 2, 2, 'Quick rejection - does not meet quality standards');
+    }
+}
+
+async function submitQuickReview(recommendation, quality, relevance, comments) {
+    const reviewData = {
+        artifact_id: document.getElementById('artifactId').value,
+        quality_score: quality,
+        relevance_score: relevance,
+        recommendation: recommendation,
+        comments: comments,
+        strengths: '',
+        weaknesses: ''
+    };
+
+    try {
+        const response = await fetch('/api/submit_peer_review', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(reviewData)
+        });
+
+        const result = await response.json();
+        
+        if (result.status === 'success') {
+            alert('✅ Quick review submitted successfully!');
+            window.location.reload();
+        } else {
+            alert('❌ Error submitting review: ' + result.message);
+        }
+    } catch (error) {
+        console.error('Error submitting review:', error);
+        alert('❌ Error submitting review. Please try again.');
+    }
+}
+
+function requestMoreInfo() {
+    alert('📧 Feature coming soon: Request additional information from article submitter');
+}
+
+function assignToOtherReviewer() {
+    alert('👥 Feature coming soon: Reassign to another reviewer');
+}
+</script>
+{% endblock %} 

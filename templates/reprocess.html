@@ -1,0 +1,679 @@
+{% extends "base.html" %}
+
+{% block title %}Reprocess Entries - AI-Horizon{% endblock %}
+
+{% block extra_styles %}
+<style>
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #000000;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #000000;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            color: #000000;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.3px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .processing-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .option-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .option-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+        }
+        
+        .option-card input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .option-title {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .option-description {
+            font-size: 0.9rem;
+            color: #718096;
+            line-height: 1.4;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-group label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .control-group input {
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .checkbox-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #000000;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .progress-section {
+            margin-top: 30px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .status-display {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-label {
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .status-value {
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .logs-container {
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .log-entry {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .log-timestamp {
+            color: #718096;
+            margin-right: 10px;
+            min-width: 80px;
+        }
+        
+        .log-level {
+            margin-right: 10px;
+            min-width: 50px;
+            font-weight: bold;
+        }
+        
+        .log-level.INFO { color: #4299e1; }
+        .log-level.ERROR { color: #f56565; }
+        .log-level.WARN { color: #ed8936; }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-warning {
+            background: #fef5e7;
+            border: 1px solid #f6ad55;
+            color: #744210;
+        }
+        
+        .alert-info {
+            background: #ebf8ff;
+            border: 1px solid #4299e1;
+            color: #2a4365;
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="main-content">
+        <div class="header">
+            <h1>🔄 Reprocess Entries</h1>
+            <p>Apply updated algorithms to all entries in the database</p>
+        </div>
+
+        <div class="card">
+            <div class="alert alert-warning">
+                <strong>⚠️ Important:</strong>
+                This will reprocess entries using current algorithms. By default, only unprocessed articles will be processed to avoid duplicates. Use "Force Reprocess All" to override this behavior.
+            </div>
+
+            <div class="alert alert-info" id="smartProcessingInfo" style="display: none;">
+                <strong>🎯 Smart Processing:</strong>
+                <span id="unprocessedCount">Calculating...</span> unprocessed articles found for selected algorithms.
+                <div id="unprocessedBreakdown" style="margin-top: 10px; font-size: 0.9em;"></div>
+            </div>
+
+            <div class="section-title">
+                📋 Processing Options
+            </div>
+
+            <div class="processing-options">
+                <div class="option-card" onclick="toggleOption('quality_scoring')">
+                    <input type="checkbox" id="quality_scoring" checked>
+                    <div class="option-title">📊 Quality Scoring</div>
+                    <div class="option-description">Recalculate Intelligence Quality Scores using the latest DocumentQualityRanker algorithm (NATO Intelligence Doctrine)</div>
+                </div>
+
+                <div class="option-card" onclick="toggleOption('ai_categorization')">
+                    <input type="checkbox" id="ai_categorization">
+                    <div class="option-title">🤖 AI Impact Categorization</div>
+                    <div class="option-description">Re-categorize entries into REPLACE, AUGMENT, NEW_TASKS, or HUMAN_ONLY using enhanced DCWF integration</div>
+                </div>
+
+                <div class="option-card" onclick="toggleOption('multi_category')">
+                    <input type="checkbox" id="multi_category" checked>
+                    <div class="option-title">🎯 Multi-Category Analysis</div>
+                    <div class="option-description">Perform comprehensive multi-category impact analysis with confidence scoring</div>
+                </div>
+
+                <div class="option-card" onclick="toggleOption('wisdom_extraction')">
+                    <input type="checkbox" id="wisdom_extraction">
+                    <div class="option-title">💡 Wisdom Extraction</div>
+                    <div class="option-description">Extract key insights and actionable intelligence from content</div>
+                </div>
+
+                <div class="option-card" onclick="toggleOption('content_enhancement')">
+                    <input type="checkbox" id="content_enhancement">
+                    <div class="option-title">✨ Content Enhancement</div>
+                    <div class="option-description">Enhance content with additional metadata and structured information</div>
+                </div>
+
+                <div class="option-card" onclick="toggleOption('metadata_standardization')">
+                    <input type="checkbox" id="metadata_standardization">
+                    <div class="option-title">📋 Metadata Standardization</div>
+                    <div class="option-description">Standardize and normalize all metadata fields for consistency</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="max_entries">Max Entries:</label>
+                    <input type="number" id="max_entries" value="10" min="1" max="1000">
+                </div>
+                
+                <div class="checkbox-control">
+                    <input type="checkbox" id="force_reprocess">
+                    <label for="force_reprocess">Force reprocess (ignore existing data)</label>
+                </div>
+                
+                <div class="checkbox-control">
+                    <input type="checkbox" id="dry_run">
+                    <label for="dry_run">Dry run (preview only)</label>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" id="startReprocessBtn" onclick="startReprocessing()">
+                    🚀 Start Reprocessing
+                </button>
+                <button class="btn btn-primary" onclick="refreshStatus()" style="background: #9f7aea;">
+                    🔄 Refresh Status
+                </button>
+            </div>
+
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="section-title">📈 Progress</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="progressText">0 / 0 entries processed</div>
+                
+                <div class="status-display">
+                    <div class="status-item">
+                        <span class="status-label">Current Operation:</span>
+                        <span class="status-value" id="currentOperation">Idle</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Entries Processed:</span>
+                        <span class="status-value" id="entriesProcessed">0</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Success Rate:</span>
+                        <span class="status-value" id="successRate">--</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Estimated Time Remaining:</span>
+                        <span class="status-value" id="timeRemaining">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 30px;">📋 Recent Activity</div>
+            <div class="logs-container" id="logsContainer">
+                <div class="log-entry">
+                    <span class="log-timestamp">--:--:--</span>
+                    <span class="log-level INFO">INFO</span>
+                    <span>Ready to start reprocessing...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+        let isProcessing = false;
+        let eventSource = null;
+
+        function toggleOption(optionId) {
+            const checkbox = document.getElementById(optionId);
+            const card = checkbox.closest('.option-card');
+            
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                card.classList.add('selected');
+            } else {
+                card.classList.remove('selected');
+            }
+            
+            // Update unprocessed count when options change
+            updateUnprocessedCount();
+        }
+
+        function updateUnprocessedCount() {
+            const selectedOptions = [];
+            const checkboxes = document.querySelectorAll('.option-card input[type="checkbox"]:checked');
+            
+            checkboxes.forEach(cb => {
+                selectedOptions.push(cb.id);
+            });
+
+            if (selectedOptions.length === 0) {
+                document.getElementById('smartProcessingInfo').style.display = 'none';
+                return;
+            }
+
+            // Show the info box and set loading state
+            document.getElementById('smartProcessingInfo').style.display = 'block';
+            document.getElementById('unprocessedCount').textContent = 'Calculating...';
+            document.getElementById('unprocessedBreakdown').innerHTML = '';
+
+            // Fetch unprocessed count from server
+            fetch('/api/unprocessed_count', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    algorithms: selectedOptions
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const count = data.unprocessed_count;
+                    const total = data.total_articles;
+                    
+                    document.getElementById('unprocessedCount').textContent = 
+                        `${count} of ${total} articles need processing`;
+                    
+                    // Show breakdown if available
+                    if (data.breakdown) {
+                        let breakdownHtml = '<strong>Breakdown:</strong> ';
+                        const breakdownItems = [];
+                        
+                        if (data.breakdown.quality_scoring > 0) {
+                            breakdownItems.push(`${data.breakdown.quality_scoring} need quality scoring`);
+                        }
+                        if (data.breakdown.categorization > 0) {
+                            breakdownItems.push(`${data.breakdown.categorization} need categorization`);
+                        }
+                        if (data.breakdown.multicategory > 0) {
+                            breakdownItems.push(`${data.breakdown.multicategory} need multi-category analysis`);
+                        }
+                        if (data.breakdown.wisdom > 0) {
+                            breakdownItems.push(`${data.breakdown.wisdom} need wisdom extraction`);
+                        }
+                        if (data.breakdown.content_enhancement > 0) {
+                            breakdownItems.push(`${data.breakdown.content_enhancement} need content enhancement`);
+                        }
+                        if (data.breakdown.metadata_standardization > 0) {
+                            breakdownItems.push(`${data.breakdown.metadata_standardization} need metadata standardization`);
+                        }
+                        
+                        if (breakdownItems.length > 0) {
+                            breakdownHtml += breakdownItems.join(', ');
+                            document.getElementById('unprocessedBreakdown').innerHTML = breakdownHtml;
+                        }
+                    }
+                    
+                    // Update button text based on force mode
+                    const forceReprocess = document.getElementById('force_reprocess').checked;
+                    const button = document.getElementById('startReprocessBtn');
+                    
+                    if (forceReprocess) {
+                        button.innerHTML = `🔥 Force Reprocess All ${total} Articles`;
+                    } else if (count === 0) {
+                        button.innerHTML = `✅ All Articles Already Processed`;
+                        button.disabled = true;
+                    } else {
+                        button.innerHTML = `🎯 Process ${count} Unprocessed Articles`;
+                        button.disabled = false;
+                    }
+                } else {
+                    document.getElementById('unprocessedCount').textContent = 'Error calculating count';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching unprocessed count:', error);
+                document.getElementById('unprocessedCount').textContent = 'Error calculating count';
+            });
+        }
+
+        function updateButtonText() {
+            // Update button text when force checkbox changes
+            updateUnprocessedCount();
+        }
+
+        function startReprocessing() {
+            if (isProcessing) {
+                alert('Reprocessing is already in progress.');
+                return;
+            }
+
+            const selectedOptions = [];
+            const checkboxes = document.querySelectorAll('.option-card input[type="checkbox"]:checked');
+            
+            checkboxes.forEach(cb => {
+                selectedOptions.push(cb.id);
+            });
+
+            if (selectedOptions.length === 0) {
+                alert('Please select at least one processing option.');
+                return;
+            }
+
+            const maxEntries = parseInt(document.getElementById('max_entries').value);
+            const forceReprocess = document.getElementById('force_reprocess').checked;
+            const dryRun = document.getElementById('dry_run').checked;
+
+            const params = {
+                algorithms: selectedOptions,
+                max_entries: maxEntries,
+                force_reprocess: forceReprocess,
+                dry_run: dryRun
+            };
+
+            fetch('/api/start_reprocessing', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(params)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    isProcessing = true;
+                    document.getElementById('startReprocessBtn').disabled = true;
+                    document.getElementById('progressSection').style.display = 'block';
+                    connectEventSource();
+                } else {
+                    alert('Error starting reprocessing: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error starting reprocessing: ' + error.message);
+            });
+        }
+
+        function connectEventSource() {
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            eventSource = new EventSource('/api/reprocess_stream');
+            
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                updateProgress(data);
+            };
+
+            eventSource.onerror = function(event) {
+                console.error('EventSource failed:', event);
+                if (eventSource.readyState === EventSource.CLOSED) {
+                    isProcessing = false;
+                    document.getElementById('startReprocessBtn').disabled = false;
+                }
+            };
+        }
+
+        function updateProgress(data) {
+            if (data.progress) {
+                const progress = data.progress;
+                const percentage = (progress.completed / progress.total) * 100;
+                
+                document.getElementById('progressFill').style.width = percentage + '%';
+                document.getElementById('progressText').textContent = 
+                    `${progress.completed} / ${progress.total} entries processed`;
+                
+                document.getElementById('currentOperation').textContent = progress.current_operation || 'Processing...';
+                document.getElementById('entriesProcessed').textContent = progress.completed;
+                
+                if (progress.total > 0) {
+                    const successRate = ((progress.successful / progress.completed) * 100).toFixed(1);
+                    document.getElementById('successRate').textContent = successRate + '%';
+                }
+                
+                if (progress.eta) {
+                    document.getElementById('timeRemaining').textContent = progress.eta;
+                }
+            }
+
+            if (data.logs) {
+                updateLogs(data.logs);
+            }
+
+            if (data.completed) {
+                isProcessing = false;
+                document.getElementById('startReprocessBtn').disabled = false;
+                document.getElementById('currentOperation').textContent = 'Completed';
+                
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+            }
+        }
+
+        function updateLogs(logs) {
+            const container = document.getElementById('logsContainer');
+            
+            logs.forEach(log => {
+                const entry = document.createElement('div');
+                entry.className = 'log-entry';
+                
+                const timestamp = new Date(log.timestamp).toLocaleTimeString();
+                
+                entry.innerHTML = `
+                    <span class="log-timestamp">${timestamp}</span>
+                    <span class="log-level ${log.level}">${log.level}</span>
+                    <span>${log.message}</span>
+                `;
+                
+                container.appendChild(entry);
+            });
+            
+            // Keep only last 50 entries
+            while (container.children.length > 50) {
+                container.removeChild(container.firstChild);
+            }
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function refreshStatus() {
+            fetch('/api/reprocess_status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.is_processing) {
+                        isProcessing = true;
+                        document.getElementById('startReprocessBtn').disabled = true;
+                        document.getElementById('progressSection').style.display = 'block';
+                        connectEventSource();
+                    } else {
+                        isProcessing = false;
+                        document.getElementById('startReprocessBtn').disabled = false;
+                    }
+                    
+                    if (data.progress) {
+                        updateProgress(data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error refreshing status:', error);
+                });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial selected state for checked options
+            document.querySelectorAll('.option-card input[type="checkbox"]:checked').forEach(cb => {
+                cb.closest('.option-card').classList.add('selected');
+            });
+            
+            // Refresh status on load
+            refreshStatus();
+        });
+</script>
+{% endblock %} 

@@ -1,0 +1,1215 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Entries - AI-Horizon{% endblock %}
+
+{% block extra_styles %}
+<style>
+
+
+        .main-content {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Category Legend Styles */
+        .category-legend {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .legend-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .legend-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .legend-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .section-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e1e5e9;
+            flex-wrap: nowrap;
+            align-items: center;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .entries-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .entries-table th,
+        .entries-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .entries-table th {
+            background: rgba(102, 126, 234, 0.1);
+            font-weight: 600;
+            color: #667eea;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .entries-table th:hover {
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .entries-table th.sortable::after {
+            content: ' ↕️';
+            font-size: 12px;
+            opacity: 0.5;
+        }
+
+        .entries-table th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        .entries-table th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
+        .entries-table tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            margin-right: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            color: white;
+            text-decoration: none;
+        }
+
+        .category-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .category-general { background: #6c757d; }
+        .category-replace { background: #dc3545; }
+        .category-augment { background: #17a2b8; }
+        .category-new_tasks { background: #28a745; }
+        .category-human_only { background: #ffc107; color: #333; }
+        
+        /* Fix for category filter active text visibility */
+        .category-filter-active {
+            color: #333 !important;
+            font-weight: 600;
+        }
+
+        /* Multi-category indicator styles */
+        .multi-category-indicators {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .category-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 3px;
+            border: 1px solid rgba(255,255,255,0.3);
+            position: relative;
+            cursor: help;
+        }
+
+        .category-indicator.replace { background: #dc3545; }
+        .category-indicator.augment { background: #17a2b8; }
+        .category-indicator.new_tasks { background: #28a745; }
+        .category-indicator.human_only { background: #ffc107; }
+
+        .category-indicator:hover::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 1000;
+        }
+
+        .confidence-bar {
+            height: 3px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 2px;
+            margin-top: 2px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .category-summary {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .quality-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .quality-excellent { background: #28a745; }
+        .quality-good { background: #17a2b8; }
+        .quality-fair { background: #ffc107; color: #333; }
+        .quality-poor { background: #dc3545; }
+        .quality-unknown { background: #6c757d; }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+</style>
+{% endblock %}
+
+{% block content %}
+    <div class="main-content">
+        <div class="header">
+            <h1>
+                {% if category_filter %}
+                    📂 {{ category_filter.replace('_', ' ').title() }} Articles
+                {% else %}
+                    📚 Browse Entries
+                {% endif %}
+            </h1>
+            <p>
+                {% if category_filter %}
+                    Showing articles categorized as "{{ category_filter.replace('_', ' ').title() }}"
+                {% else %}
+                    Explore your collected articles, documents, and automated content
+                {% endif %}
+            </p>
+            
+            {% if category_filter %}
+                <div style="margin: 15px 0; padding: 10px; background: rgba(102, 126, 234, 0.1); border-radius: 8px; border-left: 4px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="color: #333;">🔍 Category Filter Active:</strong> 
+                            <span class="category-badge category-{{ category_filter }}" style="margin-left: 8px;">
+                                {{ category_filter.replace('_', ' ').title() }}
+                            </span>
+                        </div>
+                        <a href="/browse_entries" class="btn btn-outline" style="font-size: 12px;">
+                            ✕ Clear Filter
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <h2 style="color: #667eea; margin-bottom: 30px;">📚 Database Entries</h2>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Category Legend -->
+            <div class="category-legend">
+                <div class="legend-title">
+                    🏷️ Category Legend
+                </div>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color category-replace"></div>
+                        <div>
+                            <div class="legend-label">Replace</div>
+                            <div class="legend-description">Jobs being replaced by AI</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color category-augment"></div>
+                        <div>
+                            <div class="legend-label">Augment</div>
+                            <div class="legend-description">Human work enhanced by AI</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color category-new_tasks"></div>
+                        <div>
+                            <div class="legend-label">New Tasks</div>
+                            <div class="legend-description">New jobs created by AI</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color category-human_only"></div>
+                        <div>
+                            <div class="legend-label">Human Only</div>
+                            <div class="legend-description">Tasks requiring human expertise</div>
+                        </div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color category-general"></div>
+                        <div>
+                            <div class="legend-label">General</div>
+                            <div class="legend-description">General cybersecurity content</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">{{ total_manual }}</div>
+                    <div class="stat-label">Manual Entries</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ total_automated }}</div>
+                    <div class="stat-label">Automated Collections</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ total_manual + total_automated }}</div>
+                    <div class="stat-label">Total Articles</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">{{ category_counts|length }}</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div style="background: rgba(102, 126, 234, 0.1); border-radius: 15px; padding: 20px; margin-bottom: 30px;">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <div style="flex: 1;">
+                        <input type="text" 
+                               id="search-input" 
+                               placeholder="🔍 Search articles by title, content, URL, or keywords..." 
+                               style="width: 100%; padding: 12px 16px; border: 2px solid #e1e5e9; border-radius: 10px; font-size: 16px; transition: border-color 0.3s; background: white;"
+                               onkeyup="performSearch()"
+                               onfocus="this.style.borderColor='#667eea'"
+                               onblur="this.style.borderColor='#e1e5e9'">
+                    </div>
+                    <button onclick="clearSearch()" 
+                            style="padding: 12px 20px; background: #6c757d; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;"
+                            onmouseover="this.style.background='#5a6268'"
+                            onmouseout="this.style.background='#6c757d'">
+                        ✕ Clear
+                    </button>
+                </div>
+                
+                <!-- Search Results Summary -->
+                <div id="search-results-summary" style="display: none; color: #667eea; font-weight: 600; font-size: 14px;">
+                    <span id="search-results-text"></span>
+                </div>
+                
+                <!-- Advanced Search Options -->
+                <details style="margin-top: 10px;">
+                    <summary style="cursor: pointer; color: #667eea; font-weight: 600; font-size: 14px;">
+                        ⚙️ Advanced Search Options
+                    </summary>
+                    <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <label style="display: block; font-weight: 600; color: #333; margin-bottom: 5px;">Search In:</label>
+                            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                <label style="display: flex; align-items: center; gap: 5px; font-size: 14px;">
+                                    <input type="checkbox" id="search-title" checked> Title
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px; font-size: 14px;">
+                                    <input type="checkbox" id="search-content" checked> Content
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px; font-size: 14px;">
+                                    <input type="checkbox" id="search-url" checked> URL
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: 600; color: #333; margin-bottom: 5px;">Filter by Type:</label>
+                            <select id="filter-type" onchange="performSearch()" style="width: 100%; padding: 8px; border: 1px solid #e1e5e9; border-radius: 6px;">
+                                <option value="">All Types</option>
+                                <option value="manual_url">🔗 URLs</option>
+                                <option value="manual_file">📁 Files</option>
+                                <option value="manual_youtube">📺 Videos</option>
+                                <option value="perplexity">🤖 Perplexity</option>
+                                <option value="demo">🎯 Demo</option>
+                                <option value="ai_skills">🤖 All AI Skills (4 entries)</option>
+                                <option value="ai_skills_new_tasks">🚀 AI Skills: New Tasks (2 entries)</option>
+                                <option value="ai_skills_augment">🔧 AI Skills: Augment (1 entry)</option>
+                                <option value="ai_skills_human_only">👤 AI Skills: Human Only (1 entry)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-weight: 600; color: #333; margin-bottom: 5px;">Filter by Quality:</label>
+                            <select id="filter-quality" onchange="performSearch()" style="width: 100%; padding: 8px; border: 1px solid #e1e5e9; border-radius: 6px;">
+                                <option value="">All Quality Levels</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                                <option value="poor">Poor</option>
+                                <option value="unknown">Unknown</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="section-tabs">
+                <div class="tab active" onclick="showTab('manual')">
+                    📝 Manual Entries (<span id="manual-count">{{ total_manual }}</span>)
+                </div>
+                <div class="tab" onclick="showTab('automated')">
+                    🤖 Automated Collections (<span id="automated-count">{{ total_automated }}</span>)
+                </div>
+                {% if not category_filter %}
+                    <div class="tab" onclick="showTab('categories')">
+                        🏷️ Categories
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Manual Entries Tab -->
+            <div id="manual-tab" class="tab-content active">
+                {% if manual_entries %}
+                    <div style="margin-bottom: 15px;">
+                        <a href="{{ url_for('process_entries') }}" class="btn btn-primary">
+                            🔄 Process Entries
+                        </a>
+                        <span style="color: #666; margin-left: 15px;">
+                            Your manually added URLs, files, and videos
+                        </span>
+                    </div>
+                    
+                    <table class="entries-table" id="manual-entries-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 0)">ID</th>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 1)">Title</th>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 2)">Type</th>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 3)">Category</th>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 4)">Content Quality Score</th>
+                                <th class="sortable" onclick="sortTable('manual-entries-table', 5)">Added</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in manual_entries %}
+                                {% set metadata = entry.raw_metadata|from_json if entry.raw_metadata else {} %}
+                                <tr data-source-type="{{ entry.source_type }}" data-quality="{{ entry.quality_grade.lower() if entry.quality_grade else 'unknown' }}">
+                                    <td>
+                                        <strong>{{ "%04d"|format(loop.index) }}</strong>
+                                        <br><small style="color: #999; font-size: 0.7em;">{{ entry.id }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.title[:60] }}{% if entry.title|length > 60 %}...{% endif %}</strong>
+                                        {% if entry.url and not entry.url.startswith('file://') %}
+                                            <br><small style="color: #666;">{{ entry.url[:80] }}{% if entry.url|length > 80 %}...{% endif %}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if entry.source_type == 'manual_url' %}
+                                            🔗 URL
+                                        {% elif entry.source_type == 'manual_file' %}
+                                            📁 File
+                                        {% elif entry.source_type == 'manual_youtube' %}
+                                            📺 Video
+                                        {% else %}
+                                            📄 {{ entry.source_type.replace('manual_', '').title() }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set ai_categories = metadata.ai_impact_categories %}
+                                        {% set ai_category = metadata.ai_impact_category %}
+                                        
+                                        {% if ai_categories %}
+                                            <!-- Multi-category indicators -->
+                                            <div class="multi-category-indicators">
+                                                {% for category, data in ai_categories.items() %}
+                                                    {% set confidence = data.confidence if data.confidence is defined else data %}
+                                                    <div class="category-indicator {{ category }}" 
+                                                         title="{{ category.replace('_', ' ').title() }}: {{ '%.1f'|format(confidence * 100) }}% confidence">
+                                                        <div class="confidence-bar">
+                                                            <div class="confidence-fill" style="width: {{ confidence * 100 }}%"></div>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="category-summary">
+                                                {{ ai_categories|length }} categories found
+                                            </div>
+                                            <small style="color: #28a745; font-weight: 600;">✅ Multi-category Analysis</small>
+                                        {% elif ai_category %}
+                                            <!-- Legacy single category display -->
+                                            <span class="category-badge category-{{ ai_category }}">
+                                                {{ ai_category.replace('_', ' ').title() }}
+                                            </span>
+                                            <br><small style="color: #28a745; font-weight: 600;">✅ Processed</small>
+                                        {% else %}
+                                            <span class="category-badge category-general">
+                                                Unprocessed
+                                            </span>
+                                            <br><small style="color: #ffc107; font-weight: 600;">⏳ Needs Processing</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if entry.quality_score is defined %}
+                                            <span class="quality-badge quality-{{ entry.quality_grade.lower() }}">
+                                                {{ entry.quality_grade }}
+                                            </span>
+                                            <br><small style="color: #666;">{{ "%.3f"|format(entry.quality_score) }}</small>
+                                        {% else %}
+                                            <span class="quality-badge quality-unknown">
+                                                Unknown
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ entry.collected_at[:19] if entry.collected_at else 'Unknown' }}</small>
+                                        {% if metadata.processed_at %}
+                                            <br><small style="color: #28a745;">Processed: {{ metadata.processed_at[:19] }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_entry', artifact_id=entry.id) }}" class="btn btn-outline">
+                                            👁️ View
+                                        </a>
+                                        {% if entry.url and not entry.url.startswith('file://') %}
+                                            <a href="{{ entry.url }}" target="_blank" class="btn btn-outline">
+                                                🔗 Source
+                                            </a>
+                                        {% endif %}
+                                        {% if not metadata.ai_impact_category %}
+                                            <a href="{{ url_for('process_entries') }}" class="btn btn-outline" style="background: #ffc107; color: #333;">
+                                                🔄 Process
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state">
+                        <div style="font-size: 48px;">📝</div>
+                        <h4>No Manual Entries Yet</h4>
+                        <p>Start adding articles, documents, or videos using the manual entry interface.</p>
+                        <a href="{{ url_for('manual_entry') }}" class="btn btn-primary" style="margin-top: 15px;">
+                            Add Your First Entry
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Automated Collections Tab -->
+            <div id="automated-tab" class="tab-content">
+                {% if automated_entries %}
+                    <div style="margin-bottom: 15px;">
+                        <span style="color: #666;">
+                            Articles collected automatically via Perplexity API and targeted sources
+                        </span>
+                    </div>
+                    
+                    <table class="entries-table" id="automated-entries-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 0)">ID</th>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 1)">Title</th>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 2)">Type</th>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 3)">Category</th>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 4)">Content Quality Score</th>
+                                <th class="sortable" onclick="sortTable('automated-entries-table', 5)">Collected</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in automated_entries %}
+                                {% set loop_index = loop.index0 %}
+                                {% set metadata = entry.raw_metadata|from_json if entry.raw_metadata else {} %}
+                                <tr data-source-type="{{ entry.source_type }}" data-quality="{{ entry.quality_grade.lower() if entry.quality_grade else 'unknown' }}"{% if loop_index >= 50 %} style="display: none;"{% endif %}>
+                                    <td>
+                                        <strong>{{ "%04d"|format(loop.index) }}</strong>
+                                        <br><small style="color: #999; font-size: 0.7em;">{{ entry.id }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ entry.title[:60] }}{% if entry.title|length > 60 %}...{% endif %}</strong>
+                                        {% if entry.url %}
+                                            <br><small style="color: #666;">{{ entry.url[:80] }}{% if entry.url|length > 80 %}...{% endif %}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if entry.url %}
+                                            {% if 'youtube.com' in entry.url or 'youtu.be' in entry.url %}
+                                                📺 Video
+                                            {% else %}
+                                                🔗 URL
+                                            {% endif %}
+                                        {% elif entry.source_type == 'file' or 'file://' in (entry.url or '') %}
+                                            📁 File
+                                        {% else %}
+                                            📄 Article
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set ai_categories = metadata.ai_impact_categories %}
+                                        {% set ai_category = metadata.ai_impact_category %}
+                                        
+                                        {% if ai_categories %}
+                                            <!-- Multi-category indicators -->
+                                            <div class="multi-category-indicators">
+                                                {% for category, data in ai_categories.items() %}
+                                                    {% set confidence = data.confidence if data.confidence is defined else data %}
+                                                    <div class="category-indicator {{ category }}" 
+                                                         title="{{ category.replace('_', ' ').title() }}: {{ '%.1f'|format(confidence * 100) }}% confidence">
+                                                        <div class="confidence-bar">
+                                                            <div class="confidence-fill" style="width: {{ confidence * 100 }}%"></div>
+                                                        </div>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="category-summary">
+                                                {{ ai_categories|length }} categories found
+                                            </div>
+                                        {% elif ai_category %}
+                                            <!-- Legacy single category display -->
+                                            <span class="category-badge category-{{ ai_category }}">
+                                                {{ ai_category.replace('_', ' ').title() }}
+                                            </span>
+                                        {% else %}
+                                            <span class="category-badge category-general">
+                                                General
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if entry.quality_score is defined %}
+                                            <span class="quality-badge quality-{{ entry.quality_grade.lower() }}">
+                                                {{ entry.quality_grade }}
+                                            </span>
+                                            <br><small style="color: #666;">{{ "%.3f"|format(entry.quality_score) }}</small>
+                                        {% else %}
+                                            <span class="quality-badge quality-unknown">
+                                                Unknown
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ entry.collected_at[:19] if entry.collected_at else 'Unknown' }}</small>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('view_entry', artifact_id=entry.id) }}" class="btn btn-outline">
+                                            👁️ View
+                                        </a>
+                                        {% if entry.url %}
+                                            <a href="{{ entry.url }}" target="_blank" class="btn btn-outline">
+                                                🔗 Source
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    {% if automated_entries|length > 50 %}
+                        <div style="text-align: center; margin-top: 20px;">
+                            <p style="color: #666; margin-bottom: 15px;">
+                                Showing first 50 of {{ automated_entries|length }} automated entries
+                            </p>
+                            <button onclick="showAllAutomatedEntries()" class="btn btn-primary" id="showAllBtn">
+                                📄 Show All {{ automated_entries|length }} Entries
+                            </button>
+                            <button onclick="showFirstFiftyEntries()" class="btn btn-secondary" id="showLessBtn" style="display: none; margin-left: 10px;">
+                                📋 Show First 50 Only
+                            </button>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        <div style="font-size: 48px;">🤖</div>
+                        <h4>No Automated Collections Yet</h4>
+                        <p>Run collection operations from the main dashboard to gather articles automatically.</p>
+                        <a href="/" class="btn btn-primary" style="margin-top: 15px;">
+                            Go to Dashboard
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Categories Tab -->
+            <div id="categories-tab" class="tab-content">
+                {% if category_counts %}
+                    <div style="margin-bottom: 20px;">
+                        <span style="color: #666;">Articles organized by AI impact category</span>
+                    </div>
+                    
+                    {% for category, count in category_counts.items() %}
+                        <div class="category-card" style="background: rgba(102, 126, 234, 0.1); border-radius: 10px; padding: 20px; margin-bottom: 15px; cursor: pointer; transition: all 0.3s ease;" 
+                             onclick="viewCategoryEntries('{{ category }}')"
+                             onmouseover="this.style.background='rgba(102, 126, 234, 0.2)'; this.style.transform='translateY(-2px)'"
+                             onmouseout="this.style.background='rgba(102, 126, 234, 0.1)'; this.style.transform='translateY(0)'">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <span class="category-badge category-{{ category }}" style="font-size: 14px;">
+                                        {{ category.replace('_', ' ').title() }}
+                                    </span>
+                                    <span style="margin-left: 15px; color: #666;">
+                                        {% if category == 'replace' %}
+                                            Jobs and tasks being replaced by AI
+                                        {% elif category == 'augment' %}
+                                            Human work being enhanced by AI
+                                        {% elif category == 'new_tasks' %}
+                                            New jobs created by AI adoption
+                                        {% elif category == 'human_only' %}
+                                            Tasks requiring human expertise
+                                        {% else %}
+                                            General cybersecurity and AI content
+                                        {% endif %}
+                                    </span>
+                                    <div style="margin-top: 8px; font-size: 12px; color: #999;">
+                                        Click to view all {{ count }} articles in this category
+                                    </div>
+                                </div>
+                                <div style="font-size: 24px; font-weight: 700; color: #667eea;">
+                                    {{ count }}
+                                    <div style="font-size: 12px; font-weight: normal; color: #999; margin-top: 4px;">
+                                        articles
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div style="font-size: 48px;">🏷️</div>
+                        <h4>No Categorized Content Yet</h4>
+                        <p>Add content and run processing to see category breakdown.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Back Button -->
+            <div style="margin-top: 30px; text-align: center;">
+                <a href="{{ url_for('manual_entry') }}" class="btn btn-secondary">
+                    ← Back to Manual Entry
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables to track sort state
+        let sortStates = {};
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        function sortTable(tableId, columnIndex) {
+            const table = document.getElementById(tableId);
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const header = table.querySelectorAll('th')[columnIndex];
+            
+            // Initialize sort state for this table/column if not exists
+            const sortKey = `${tableId}-${columnIndex}`;
+            if (!sortStates[sortKey]) {
+                sortStates[sortKey] = 'none';
+            }
+            
+            // Cycle through sort states: none -> asc -> desc -> none
+            let newSortState;
+            if (sortStates[sortKey] === 'none') {
+                newSortState = 'asc';
+            } else if (sortStates[sortKey] === 'asc') {
+                newSortState = 'desc';
+            } else {
+                newSortState = 'asc';
+            }
+            
+            // Clear all sort indicators for this table
+            table.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Set new sort state
+            sortStates[sortKey] = newSortState;
+            header.classList.add(`sort-${newSortState}`);
+            
+            // Sort the rows
+            rows.sort((a, b) => {
+                let aValue = getCellValue(a, columnIndex);
+                let bValue = getCellValue(b, columnIndex);
+                
+                // Handle different data types
+                if (columnIndex === 0) { // ID column - numeric sort
+                    aValue = parseInt(aValue) || 0;
+                    bValue = parseInt(bValue) || 0;
+                } else if (columnIndex === 4) { // Content Quality Score column (was 3, now 4)
+                    aValue = parseQualityScore(aValue);
+                    bValue = parseQualityScore(bValue);
+                } else if (columnIndex === 5) { // Date column (was 4, now 5)
+                    aValue = new Date(aValue);
+                    bValue = new Date(bValue);
+                } else {
+                    // Text comparison
+                    aValue = aValue.toLowerCase();
+                    bValue = bValue.toLowerCase();
+                }
+                
+                if (newSortState === 'asc') {
+                    return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+                } else {
+                    return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
+                }
+            });
+            
+            // Re-append sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function getCellValue(row, columnIndex) {
+            const cell = row.cells[columnIndex];
+            
+            // For ID column (index 0), get the sequential number from the <strong> tag
+            if (columnIndex === 0) {
+                const strongElement = cell.querySelector('strong');
+                return strongElement ? strongElement.textContent.trim() : '0000';
+            }
+            
+            // Get text content, but for content quality scores, look for the numeric value
+            if (columnIndex === 4) { // Content Quality Score column (was 3, now 4)
+                const scoreElement = cell.querySelector('small');
+                return scoreElement ? scoreElement.textContent.trim() : '0';
+            }
+            // For dates, get the first text node (before any <br> tags)
+            if (columnIndex === 5) { // Date column (was 4, now 5)
+                const smallElement = cell.querySelector('small');
+                return smallElement ? smallElement.textContent.trim() : '';
+            }
+            return cell.textContent.trim();
+        }
+        
+        function parseQualityScore(scoreText) {
+            // Extract numeric value from content quality score text
+            const match = scoreText.match(/[\d.]+/);
+            return match ? parseFloat(match[0]) : 0;
+        }
+        
+        function showAllAutomatedEntries() {
+            // Show all hidden rows
+            const hiddenRows = document.querySelectorAll('#automated-tab tbody tr[style*="display: none"]');
+            hiddenRows.forEach(row => {
+                row.style.display = '';
+            });
+            
+            // Update buttons
+            document.getElementById('showAllBtn').style.display = 'none';
+            document.getElementById('showLessBtn').style.display = 'inline-block';
+            
+            // Update text
+            const statusText = document.querySelector('#automated-tab .pagination-status');
+            if (statusText) {
+                statusText.textContent = 'Showing all {{ automated_entries|length }} automated entries';
+            }
+        }
+        
+        function showFirstFiftyEntries() {
+            // Hide rows after the first 50
+            const allRows = document.querySelectorAll('#automated-tab tbody tr');
+            allRows.forEach((row, index) => {
+                if (index >= 50) {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Update buttons
+            document.getElementById('showAllBtn').style.display = 'inline-block';
+            document.getElementById('showLessBtn').style.display = 'none';
+            
+            // Update text
+            const statusText = document.querySelector('#automated-tab .pagination-status');
+            if (statusText) {
+                statusText.textContent = 'Showing first 50 of {{ automated_entries|length }} automated entries';
+            }
+        }
+        
+        function viewCategoryEntries(category) {
+            // Navigate to filtered browse entries page for this category
+            window.location.href = `/browse_entries?category=${category}`;
+        }
+
+        // Search functionality
+        function performSearch() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const searchTitle = document.getElementById('search-title').checked;
+            const searchContent = document.getElementById('search-content').checked;
+            const searchUrl = document.getElementById('search-url').checked;
+            const filterType = document.getElementById('filter-type').value;
+            const filterQuality = document.getElementById('filter-quality').value;
+            
+            // Search in both manual and automated tables
+            searchInTable('manual-entries-table', searchTerm, searchTitle, searchContent, searchUrl, filterType, filterQuality);
+            searchInTable('automated-entries-table', searchTerm, searchTitle, searchContent, searchUrl, filterType, filterQuality);
+            
+            updateSearchResultsSummary();
+        }
+        
+        function searchInTable(tableId, searchTerm, searchTitle, searchContent, searchUrl, filterType, filterQuality) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            
+            const rows = table.querySelectorAll('tbody tr');
+            let visibleCount = 0;
+            
+            rows.forEach(row => {
+                let shouldShow = true;
+                
+                // Get row data
+                const titleCell = row.cells[1];
+                const typeCell = row.cells[2];
+                const qualityCell = row.cells[4];
+                
+                const titleText = titleCell ? titleCell.textContent.toLowerCase() : '';
+                const typeText = typeCell ? typeCell.textContent.toLowerCase() : '';
+                const qualityText = qualityCell ? qualityCell.textContent.toLowerCase() : '';
+                
+                // Extract URL from title cell if it exists
+                const urlElement = titleCell ? titleCell.querySelector('small') : null;
+                const urlText = urlElement ? urlElement.textContent.toLowerCase() : '';
+                
+                // Apply search term filter
+                if (searchTerm) {
+                    let matchFound = false;
+                    
+                    if (searchTitle && titleText.includes(searchTerm)) {
+                        matchFound = true;
+                    }
+                    if (searchUrl && urlText.includes(searchTerm)) {
+                        matchFound = true;
+                    }
+                    if (searchContent) {
+                        // For content search, we'll search in the title as a proxy since content isn't displayed
+                        if (titleText.includes(searchTerm)) {
+                            matchFound = true;
+                        }
+                    }
+                    
+                    if (!matchFound) {
+                        shouldShow = false;
+                    }
+                }
+                
+                // Apply type filter
+                if (filterType && shouldShow) {
+                    const sourceType = row.dataset.sourceType || '';
+                    if (filterType === 'ai_skills') {
+                        // Special handling for AI skills - check if source type starts with 'ai_skills'
+                        if (!sourceType.startsWith('ai_skills')) {
+                            shouldShow = false;
+                        }
+                    } else if (!sourceType.includes(filterType)) {
+                        shouldShow = false;
+                    }
+                }
+                
+                // Apply quality filter
+                if (filterQuality && shouldShow) {
+                    const qualityGrade = row.dataset.quality || '';
+                    if (qualityGrade !== filterQuality) {
+                        shouldShow = false;
+                    }
+                }
+                
+                // Show/hide row
+                if (shouldShow) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            return visibleCount;
+        }
+        
+        function updateSearchResultsSummary() {
+            const searchTerm = document.getElementById('search-input').value;
+            const summaryDiv = document.getElementById('search-results-summary');
+            const summaryText = document.getElementById('search-results-text');
+            
+            if (searchTerm.trim() === '' && 
+                document.getElementById('filter-type').value === '' && 
+                document.getElementById('filter-quality').value === '') {
+                summaryDiv.style.display = 'none';
+                return;
+            }
+            
+            // Count visible rows
+            let manualVisible = 0;
+            let automatedVisible = 0;
+            
+            const manualTable = document.getElementById('manual-entries-table');
+            if (manualTable) {
+                manualVisible = manualTable.querySelectorAll('tbody tr:not([style*="display: none"])').length;
+            }
+            
+            const automatedTable = document.getElementById('automated-entries-table');
+            if (automatedTable) {
+                automatedVisible = automatedTable.querySelectorAll('tbody tr:not([style*="display: none"])').length;
+            }
+            
+            const totalVisible = manualVisible + automatedVisible;
+            
+            let message = `Found ${totalVisible} matching articles`;
+            if (searchTerm.trim()) {
+                message += ` for "${searchTerm}"`;
+            }
+            
+            summaryText.textContent = message;
+            summaryDiv.style.display = 'block';
+            
+            // Update tab counts
+            document.getElementById('manual-count').textContent = manualVisible;
+            document.getElementById('automated-count').textContent = automatedVisible;
+        }
+        
+        function clearSearch() {
+            // Clear search input
+            document.getElementById('search-input').value = '';
+            
+            // Reset filters
+            document.getElementById('filter-type').value = '';
+            document.getElementById('filter-quality').value = '';
+            
+            // Reset checkboxes
+            document.getElementById('search-title').checked = true;
+            document.getElementById('search-content').checked = true;
+            document.getElementById('search-url').checked = true;
+            
+            // Show all rows
+            const allRows = document.querySelectorAll('.entries-table tbody tr');
+            allRows.forEach(row => {
+                row.style.display = '';
+            });
+            
+            // Hide search summary
+            document.getElementById('search-results-summary').style.display = 'none';
+            
+            // Reset tab counts to original values
+            document.getElementById('manual-count').textContent = '{{ total_manual }}';
+            document.getElementById('automated-count').textContent = '{{ total_automated }}';
+        }
+        
+        // Add event listeners for advanced search options
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('search-title').addEventListener('change', performSearch);
+            document.getElementById('search-content').addEventListener('change', performSearch);
+            document.getElementById('search-url').addEventListener('change', performSearch);
+            
+            // Handle URL parameters for direct linking (e.g., from AI skills search)
+            const urlParams = new URLSearchParams(window.location.search);
+            const searchParam = urlParams.get('search');
+            const filterTypeParam = urlParams.get('filter_type');
+            
+            if (searchParam) {
+                document.getElementById('search-input').value = decodeURIComponent(searchParam);
+            }
+            if (filterTypeParam) {
+                const filterSelect = document.getElementById('filter-type');
+                if (filterSelect) {
+                    filterSelect.value = filterTypeParam;
+                }
+            }
+            
+            // Perform search if parameters were provided
+            if (searchParam || filterTypeParam) {
+                performSearch();
+            }
+        });
+    </script>
+    </div>
+{% endblock %}
